@@ -1,0 +1,8 @@
+#include "pDigitalSignal.h"
+#include "pFPGABlock.h"
+#include "pFPGANetlistParser.h"
+#include "pFPGAPostProcessor.h"
+#include "pFPGASimulatorBis.h"
+#include "pFPGAVariable.h"
+#include "pSignal.h"
+#include "pFPGASettings.h"

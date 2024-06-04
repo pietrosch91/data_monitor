@@ -1,0 +1,16 @@
+1 histo1 hist  event->ringco_bo->settore1->strip1->dspsi dsp_rawmax 1024 0 4096
+1 histo2 hist  event->ringco_bo->settore1->strip2->dspsi dsp_rawmax 1024 0 4096
+1 histo3 hist  event->ringco_bo->settore1->strip3->dspsi dsp_rawmax 1024 0 4096
+1 histo4 hist  event->ringco_bo->settore1->strip4->dspsi dsp_rawmax 1024 0 4096
+1 histo5 hist  event->ringco_bo->settore1->strip5->dspsi dsp_rawmax 1024 0 4096
+1 histo6 hist  event->ringco_bo->settore1->strip6->dspsi dsp_rawmax 1024 0 4096
+1 histo7 hist  event->ringco_bo->settore1->strip7->dspsi dsp_rawmax 1024 0 4096
+1 histo8 hist  event->ringco_bo->settore1->strip8->dspsi dsp_rawmax 1024 0 4096
+1 histo9 hist  event->ringco_bo->settore2->strip1->dspsi dsp_rawmax 1024 0 4096
+1 histo10 hist  event->ringco_bo->settore2->strip2->dspsi dsp_rawmax 1024 0 4096
+1 histo11 hist  event->ringco_bo->settore2->strip3->dspsi dsp_rawmax 1024 0 4096
+1 histo12 hist  event->ringco_bo->settore2->strip4->dspsi dsp_rawmax 1024 0 4096
+1 histo13 hist  event->ringco_bo->settore2->strip5->dspsi dsp_rawmax 1024 0 4096
+1 histo14 hist  event->ringco_bo->settore2->strip6->dspsi dsp_rawmax 1024 0 4096
+1 histo15 hist  event->ringco_bo->settore2->strip7->dspsi dsp_rawmax 1024 0 4096
+1 histo16 hist  event->ringco_bo->settore2->strip8->dspsi dsp_rawmax 1024 0 4096
