@@ -116,6 +116,7 @@ private:
   TGCheckButton  *logy, *logz, *useaxes;
   TGTextButton  *draw, *ped_compute, *esave;
   TGPopupMenu *menuhistos;
+  TGPopupMenu *menucat;
   TGStatusBar *statusbar;
   TLatex *la_info;
   TPad *head_pad, *data_pad;

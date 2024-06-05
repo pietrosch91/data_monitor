@@ -69,8 +69,9 @@ class monitor_catselect: public TGTransientFrame{
   std::vector<TGCheckButton *> checks;
   TGListBox *listbox;
 public:
+  //Constructor
   monitor_catselect();
-
+  //Method invoked on pressing the OK Button
   void HandleOk();
   ClassDef(monitor_catselect,0);
 

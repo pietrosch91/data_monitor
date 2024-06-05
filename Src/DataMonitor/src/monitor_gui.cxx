@@ -1,19 +1,12 @@
-
-
 #include "monitor_manager.h"
 #include "monitor_hfiller.h"
-
-
 
 #include <TASImage.h>
 #include <TStyle.h>
 #include <TPaletteAxis.h>
 #include <TEnv.h>
 
-
 #include "monitor_gui.h"
-
-
 
 #define USE_MENU
 #define INFO_UPDATE_TIME   5    /* secondi */
@@ -152,6 +145,10 @@ monitor_gui::monitor_gui( TMutex *m, TString *f):  TGMainFrame(gClient->GetRoot(
 
     bar->AddPopup("&Histograms", menuhistos, new TGLayoutHints(kLHintsLeft | kLHintsTop ,2,2,2,2));
 
+    menucat = new TGPopupMenu(gClient->GetRoot());
+    menucat->Connect("Activated(Int_t)", "monitor_gui", this, "HandleMenu(Int_t)");
+
+    bar->AddPopup("&Categories", menucat, new TGLayoutHints(kLHintsLeft | kLHintsTop ,2,2,2,2));
 
     //   TGPopupMenu* menupedestal = new TGPopupMenu(gClient->GetRoot());
     //   menupedestal->AddEntry("ADC pedestals: recompute...",MENU_PEDESTALS);
@@ -227,6 +224,23 @@ monitor_gui::monitor_gui( TMutex *m, TString *f):  TGMainFrame(gClient->GetRoot(
     for(int i=0;i<monitor_manager::get_page_count();i++){
         combo_pages->AddEntry(monitor_manager::get_page_name(i).c_str(),i);
     }
+
+
+    std::vector<std::string>* catlist=monitor_manager::get_implemented_cats();
+    std::map<std::string,std::map<std::string,uint32_t>>* pmap=monitor_manager::get_cat_structure();
+
+    for(int i=0;i<catlist->size();i++){
+        std::string catname=(*catlist)[i];
+        TGPopupMenu* lastcatpop=new TGPopupMenu(gClient->GetRoot());
+        menucat->AddPopup(catname.c_str(),lastcatpop);
+
+        //recover the map
+        std::map<std::string,uint32_t> &pp=(*pmap)[catname];
+        for(auto it=pp.begin();it!=pp.end();++it){
+            lastcatpop->AddEntry(it->first.c_str(),MENU_PAGES+it->second);
+        }
+    }
+
     //   int num=0;
     //   TGPopupMenu* lastcatpop=NULL;
     //   TGPopupMenu* lastpagpop=NULL;
@@ -387,7 +401,8 @@ monitor_gui::monitor_gui( TMutex *m, TString *f):  TGMainFrame(gClient->GetRoot(
 
     fEcanvas->GetCanvas()->Modified();
     fEcanvas->GetCanvas()->Update();
-    DrawPage();
+    combo_pages->Select(0);/*monitor_manager::prev_page());
+    DrawPage();*/
     //  if(mutex!=NULL) mutex->UnLock();
 };
 
@@ -815,13 +830,15 @@ void monitor_gui::PleaseWaitDone()
 
 /********************************************/
 void monitor_gui::NextPage(){
-    monitor_manager::next_page();
-    DrawPage();
+//     monitor_manager::next_page();
+    combo_pages->Select(monitor_manager::next_page());
+//     DrawPage();
 }
 
 void monitor_gui::PrevPage(){
-    monitor_manager::prev_page();
-    DrawPage();
+//     monitor_manager::prev_page();
+    combo_pages->Select(monitor_manager::prev_page());
+//     DrawPage();
 }
 
 
@@ -895,6 +912,10 @@ int monitor_gui::HandleMenu(int id){
         case MENU_PREVIOUSPAGE:
             PrevPage();
             break;
+    }
+    if(id>=MENU_PAGES){
+      combo_pages->Select(id-MENU_PAGES);
+      //      DrawPage();
     }
 
 

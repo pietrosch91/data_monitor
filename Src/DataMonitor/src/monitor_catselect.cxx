@@ -5,23 +5,13 @@
 ClassImp(monitor_catselect);
 
 monitor_catselect::monitor_catselect(): TGTransientFrame(){
+    //Recover the available categories
     nomi=monitor_manager::get_categories();
-// #ifdef MYPATH
-//     TGPictureButton *p= new TGPictureButton(this, MYPATH "garfield.png", -1,  TGPictureButton::GetDefaultGC()(), 0);
-// #else
-//     TGPictureButton *p= new TGPictureButton(this,        "garfield.png", -1,  TGPictureButton::GetDefaultGC()(), 0);
-// #endif
-//     AddFrame(p, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,0,0,0,10));
-
     AddFrame(new TGLabel(this, "Which categories do you want to load?"), new TGLayoutHints(kLHintsLeft|kLHintsCenterY,5,10,3,2));
     AddFrame(new TGLabel(this, "Select one or more...."), new TGLayoutHints(kLHintsLeft|kLHintsCenterY,5,2,3,5));
 
-
     listbox=new TGListBox(this);
     listbox->SetMultipleSelections(1);
-
-
-
 
     for(unsigned int i=0;i<nomi->size();i++){
         std::string catname=nomi->operator[](i);
@@ -46,8 +36,6 @@ monitor_catselect::monitor_catselect(): TGTransientFrame(){
     listbox->Resize(250, 150);
 
     AddFrame(listbox, new TGLayoutHints(kLHintsExpandX,0,0,3,10));
-
-//     AddFrame(new TGLabel(this, Form("[%d cat, %d pages, %d histos]",nomi->size(),PAGES, NUM)), new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,5,2,3,15));
 
     AddFrame(new TGHorizontal3DLine(this), new TGLayoutHints(kLHintsExpandX|kLHintsCenterY,3,10,3,10));
 

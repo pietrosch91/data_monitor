@@ -180,6 +180,9 @@ std::map<std::string,int32_t> monitor_manager::channels_map=std::map<std::string
 std::map<std::string,uint16_t> monitor_manager::variable_map=std::map<std::string,uint16_t>();
 std::map<std::string,monitor_histo_info> monitor_manager::histo_info_map=std::map<std::string,monitor_histo_info>();
 std::vector<monitor_page*> monitor_manager::the_pages=std::vector<monitor_page*>();
+std::map<std::string,std::map<std::string,uint32_t>> monitor_manager::pages_tree=std::map<std::string,std::map<std::string,uint32_t>>();
+std::vector<std::string> monitor_manager::the_actual_categories=std::vector<std::string> ();
+
 std::vector<std::string> monitor_manager::the_categories=std::vector<std::string>();
 
 std::vector<monitor_hfiller *> monitor_manager::stat_histos=std::vector<monitor_hfiller *>();
@@ -289,21 +292,38 @@ void monitor_manager::loadHisto(const char* fname,bool add){
     ifs.close();
 }
 
-void monitor_manager::addPage(std::string ll){
+void monitor_manager::addCategory(std::string ll){
+    the_actual_categories.push_back(ll);
+    pages_tree[ll]=std::map<std::string,uint32_t>();
+}
+
+void monitor_manager::addPage(std::string category,std::string ll){
     if(ll.empty()) return;
     if(ll[0]=='#') return;
     if(ll[0]==' ') return;
-    the_pages.push_back(new monitor_page(ll));
+    monitor_page *pnow=new monitor_page(ll);
+    try{
+        pages_tree.at(category)[pnow->title]=the_pages.size();
+    }catch(std::out_of_range &e){
+    }
+    the_pages.push_back(pnow);
 }
 
 void monitor_manager::loadPages(const char* fname,bool add){
+
+    std::string catname=std::string(fname);
+    catname=catname.substr(catname.find_last_of('/')+1);
+    catname=catname.substr(0,catname.length()-4);
+    addCategory(catname);
+
+
     std::ifstream ifs(fname);
     std::string ll;
     printf("Loading Pages from %s\n",fname);
     if(!ifs.is_open()) return;
     if(!add) the_pages.clear();
     while(getline(ifs,ll)){
-        addPage(ll);
+        addPage(catname,ll);
 //         if(ll.empty()) continue;
 //         if(ll[0]=='#') continue;
 //         if(ll[0]==' ') continue;
@@ -460,7 +480,9 @@ void monitor_manager::addEvent(std::string event){
 
     if(queue_len>SOGLIA_SPAWN) spawn_thread();
 }*/
-
+uint16_t monitor_manager::get_selected_page_index(){
+    return  current_page;
+}
 
 monitor_page* monitor_manager::get_selected_page(){
     if(current_page<the_pages.size()){
@@ -469,13 +491,15 @@ monitor_page* monitor_manager::get_selected_page(){
     return nullptr;
 }
 
-void monitor_manager::next_page(){
+uint16_t monitor_manager::next_page(){
     current_page=(current_page+1) % the_pages.size();
+    return current_page;
 }
 
-void monitor_manager::prev_page(){
+uint16_t monitor_manager::prev_page(){
     if(current_page==0) current_page=the_pages.size()-1;
     else current_page--;
+    return current_page;
 }
 
 void monitor_manager::select_page(std::string name){
@@ -543,8 +567,11 @@ void monitor_manager::initialize(varfiller_t fill_vmap,const char* base_cfg_fold
     system(cmd);
     the_categories.clear();
     the_pages.clear();
+    pages_tree.clear();
+    the_actual_categories.clear();
+    addCategory("Statistics");
     //add special page
-    addPage("Stats 2 1 histo_parse histo_fill");
+    addPage("Statistics","Stats 2 1 histo_parse histo_fill");
     std::ifstream fcats(fname);
     if(fcats.is_open()){
         while(getline(fcats,ll)){
@@ -558,6 +585,7 @@ void monitor_manager::initialize(varfiller_t fill_vmap,const char* base_cfg_fold
     monitor_catselect *Mcat=new monitor_catselect();
     mapPages();
 
+    printCatTree();
     stat_histos.clear();
     stat_histos.push_back(getHistogram("histo_parse"));
     stat_histos.push_back(getHistogram("histo_fill"));
@@ -584,3 +612,26 @@ void monitor_manager::initialize(varfiller_t fill_vmap,const char* base_cfg_fold
 std::vector<std::string>* monitor_manager::get_categories(){
     return &the_categories;
 }
+
+
+#define printcat(x) printf("\t%s:\n",x.c_str());
+#define printpage(x) printf("\t\t%s:\n",x.c_str());
+void monitor_manager::printCatTree(){
+    printf("ROOT:\n");
+    for(int i=0;i<the_actual_categories.size();i++){
+        printcat(the_actual_categories[i]);
+        std::map<std::string,uint32_t> &pp=pages_tree[the_actual_categories[i]];
+        for(auto it=pp.begin();it!=pp.end();++it){
+            printpage(it->first);
+        }
+    }
+}
+
+std::vector<std::string>* monitor_manager::get_implemented_cats(){
+    return &the_actual_categories;
+}
+
+std::map<std::string,std::map<std::string,uint32_t>>* monitor_manager::get_cat_structure(){
+    return &pages_tree;
+}
+

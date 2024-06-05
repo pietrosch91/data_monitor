@@ -76,6 +76,9 @@ private:
     static std::map<std::string,uint32_t> page_map;
     static uint32_t current_page;
 
+    static std::vector<std::string> the_actual_categories;
+    static std::map<std::string,std::map<std::string,uint32_t>> pages_tree;
+
     //Fillers : Name -> Pointer
     static std::vector<monitor_hfiller* > the_histos;
     static std::map<std::string,monitor_hfiller*> histo_map;
@@ -94,7 +97,8 @@ public:
    static void addHisto(std::string ll);
    static void loadHisto(const char* fname,bool add=false);
 
-   static void addPage(std::string ll);
+   static void addCategory(std::string ll);
+   static void addPage(std::string category,std::string ll);
    static void loadPages(const char* fname,bool add=false);
    static void mapPages();
 
@@ -116,8 +120,9 @@ public:
 
 //page management
    static monitor_page* get_selected_page();
-   static void next_page();
-   static void prev_page();
+   static uint16_t get_selected_page_index();
+   static uint16_t next_page();
+   static uint16_t prev_page();
    static void select_page(std::string name);
    static void select_page(uint32_t index);
    static size_t get_page_count();
@@ -125,6 +130,13 @@ public:
 
 //categories management
    static std::vector<std::string>* get_categories();
+
+   static void printCatTree();
+
+   static std::vector<std::string>* get_implemented_cats();
+   static std::map<std::string,std::map<std::string,uint32_t>>* get_cat_structure();
+
+
 };
 
 
