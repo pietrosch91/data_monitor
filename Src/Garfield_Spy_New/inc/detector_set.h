@@ -19,7 +19,7 @@
 #include "detector_channel.h"
 #include "detector.h"
 
-
+#include <string>
 
 
 class detector_set {
@@ -32,7 +32,8 @@ public:
     ~detector_set();
     void setValue(uint16_t vsn,double value);
     void update();
-    void loadDetector(char* f);
+    void loadDetector(const char* f);
+    void loadDetector(std::string f);
 
 };
 

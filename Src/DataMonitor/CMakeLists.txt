@@ -20,9 +20,9 @@ message("DMON_BUILD = ${TDMON_BUILD}")
 
 ROOT_GENERATE_DICTIONARY(Dictdatamonitor monitor_gui.h monitor_zoom_gui.h monitor_catselect.h LINKDEF linkdef/guiLinkDef.h MODULE datamonitor)
 
-install(TARGETS datamonitor DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS datamonitor DESTINATION ${CMAKE_INSTALL_LIBDIR})
 #install(TARGETS DictDGUI DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES ${DMON_BUILD}/libdatamonitor.rootmap DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES ${DMON_BUILD}/libdatamonitor_rdict.pcm DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES ${DMON_BUILD}/libdatamonitor.rootmap DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(FILES ${DMON_BUILD}/libdatamonitor_rdict.pcm DESTINATION ${CMAKE_INSTALL_LIBDIR})
 
 get_target_property(DMON_INCLUDES datamonitor INCLUDE_DIRECTORIES)

@@ -27,7 +27,7 @@ private:
     TH2I bghisto;
     std::vector<detector_channel *> channels;
 public:
-    detector(char* file);
+    detector(const char* file);
     ~detector();
     void update();
     void fillmap(std::map<uint16_t,detector_channel*> &mp);

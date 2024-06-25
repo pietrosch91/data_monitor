@@ -1,0 +1,6 @@
+<config>
+    <variable name="dsp_rawmax" axisTitle="RawMax [a.u.]" bins_1d="8192" bins_2d="1024" min="0" max="16384"/>
+    <variable name="dsp_bl" axisTitle="BaseLine [a.u.]" bins_1d="8192" bins_2d="1024" min="0" max="16384"/>
+    <variable name="dsp_slow" axisTitle="DSP Energy [a.u.]" bins_1d="8192" bins_2d="1024" min="0" max="16384"/>
+    <variable name="fpga_e" axisTitle="FPGA Energy [a.u.]" bins_1d="8192" bins_2d="1024" min="0" max="16384"/>
+</config>

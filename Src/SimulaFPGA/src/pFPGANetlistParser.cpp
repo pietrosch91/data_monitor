@@ -86,12 +86,13 @@ int Strip_lastnumber(string &str){
 	pFPGANetlistParser::~pFPGANetlistParser(){
 	}
 	
-	void pFPGANetlistParser::ParseFile(char* inName,char* outName){
+	void pFPGANetlistParser::ParseFile(char* inName){//,char* outName){
 		//NP=NPConst=NPIn=NPOut=NS=NSIn=NSOut=NSInt=NSVis=NPP=NBlocks=NDebuggers=0;
+		std::string fname(inName);
 		ifstream In;
-		In.open(inName);
+		In.open(std::string(FPGA_CONFIG_DIR)+"/"+std::string(inName));
 		ofstream Out;
-		Out.open(outName);
+		Out.open(std::string("/tmp/parsed_")+std::string(inName));
 		string temp;
 		vector<string> insigs;
 		vector<string> outsigs;	
@@ -223,9 +224,9 @@ int Strip_lastnumber(string &str){
 			else{
 				(*sIn)>>subfname>>instname;
                 //cout<<subfname<<"\t"<<instname<<endl;
-				ParseFile((char*)subfname.c_str(),(char*)(subfname+"_parsed").c_str());
+				ParseFile((char*)subfname.c_str());//,(char*)(subfname+"_parsed").c_str());
 				cout<<"Parsing subfile\n";
-				ParseSubFile((char*)(subfname+"_parsed").c_str(),instname,&intsigs,&outvars,&blocktemp,&debtemp,&debnumtemp,&postproc,sIn);//add things and stores new blocks/debuggers in temp vectors
+				ParseSubFile((char*)(subfname).c_str(),instname,&intsigs,&outvars,&blocktemp,&debtemp,&debnumtemp,&postproc,sIn);//add things and stores new blocks/debuggers in temp vectors
 				for(j=0;(unsigned int)j<blocktemp.size();j++){
 					blockdef.push_back(blocktemp[j]);
 					for(k=0;(unsigned int)k<debtemp.size();k++){
@@ -289,7 +290,7 @@ int Strip_lastnumber(string &str){
 int	pFPGANetlistParser::ParseSubFile(char*inName,string instname,vector<string>* intsigs,vector<string>* outvars,vector<string>* blocks,vector<string>* deb,vector<int> *debnum,vector<string>* postproc,istringstream* sIn){
     //printf("Parsing subfile\n");
 	ifstream In;
-	In.open(inName);
+	In.open(std::string("/tmp/parsed_")+std::string(inName));
 	vector<string> Find;
 	vector<string> Sub;
 	istringstream ssss;

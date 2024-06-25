@@ -30,7 +30,7 @@ target_link_libraries(zmq_garfield_comm PUBLIC
         zmq
 )
 
-install(TARGETS zmq_garfield_comm DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS zmq_garfield_comm DESTINATION ${CMAKE_INSTALL_LIBDIR})
 get_target_property(GARF_ZMQ_INC zmq_garfield_comm INCLUDE_DIRECTORIES)
 
 

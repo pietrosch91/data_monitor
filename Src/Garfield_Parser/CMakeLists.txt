@@ -7,6 +7,6 @@ target_include_directories(garfParser PUBLIC
     inc
 )
 
-install(TARGETS garfParser DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS garfParser DESTINATION ${CMAKE_INSTALL_LIBDIR})
 get_target_property(GARF_INCLUDES garfParser INCLUDE_DIRECTORIES)
 

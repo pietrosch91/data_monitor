@@ -2,6 +2,7 @@
 
 if(${ROOT_FOUND})
     file(GLOB SOURCES src/p*.cpp)
+    file(GLOB CFG config/*)
 
     add_library(FPGASim SHARED ${SOURCES})
     add_dependencies(FPGASim zmq_garfield_comm)
@@ -19,6 +20,12 @@ if(${ROOT_FOUND})
                     zmq_garfield_comm
     )
 
-    install(TARGETS FPGASim DESTINATION ${CMAKE_INSTALL_BINDIR})
+    target_compile_definitions(FPGASim PUBLIC FPGA_CONFIG_DIR=\"${CONFIG_DIR}/garfield/fpgasim\" )
+
+
+    install(TARGETS FPGASim DESTINATION ${CMAKE_INSTALL_LIBDIR})
+    install(FILES ${CFG} DESTINATION ${CONFIG_DIR}/garfield/fpgasim)
+
+
     get_target_property(FPGA_INCLUDES FPGASim INCLUDE_DIRECTORIES)
 endif()

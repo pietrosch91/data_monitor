@@ -1,0 +1,11 @@
+<config>
+    <generator query_text="VAR=>dsp_rawmax;dsp_bl;dsp_slow;fpga_e">
+        <generator query="STR=>1:8">
+            <generator query="SEC=>1:8">
+                <histo name="VAR_settSEC_stripSTR" option="hist">
+                    <xaxis channel="event->ringco_bo->settoreSEC->stripSTR->dspsi" variable="VAR"/>
+                </histo>
+            </generator>
+        </generator>
+    </generator>
+</config>

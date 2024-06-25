@@ -44,6 +44,10 @@
 #include "vsn_counter.h"
 #include "garfield_file_receiver.h"
 
+#ifndef SPY_CONFIG_DIR
+#warning SPY_CONFIG_DIR not set. Assuming ./
+#define SPY_CONFIG_DIR "./"
+#endif
 
 
 vsn_counter rc;
@@ -116,12 +120,12 @@ int main(int argc,char **argv){
 
     TApplication *rootapp=new TApplication("GARF SPY GUI", &argc, argv);
 
-    dets.loadDetector("rco_si.dat");
-    dets.loadDetector("rco_csi.dat");
-    dets.loadDetector("rco_ic.dat");
-    dets.loadDetector("garf_csi.dat");
-    dets.loadDetector("oscar1.dat");
-    dets.loadDetector("oscar2.dat");
+    dets.loadDetector(std::string(SPY_CONFIG_DIR)+"/rco_si.dat");
+    dets.loadDetector(std::string(SPY_CONFIG_DIR)+"/rco_csi.dat");
+    dets.loadDetector(std::string(SPY_CONFIG_DIR)+"/rco_ic.dat");
+    dets.loadDetector(std::string(SPY_CONFIG_DIR)+"/garf_csi.dat");
+    dets.loadDetector(std::string(SPY_CONFIG_DIR)+"/oscar1.dat");
+    dets.loadDetector(std::string(SPY_CONFIG_DIR)+"/oscar2.dat");
 
 
 

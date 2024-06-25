@@ -38,6 +38,14 @@
 #include "monitor_options.h"
 #include "garfield_file_receiver.h"
 
+
+
+#ifndef GMON_CONFIG_DIR
+#warning GMON_CONFIG_DIR not set. Assuming ./
+#define GMON_CONFIG_DIR "./"
+#endif
+
+
 // #include "monitor_fileparser.h"
 
 zmq::context_t _ctx;
@@ -138,7 +146,7 @@ int main(int argc,char **argv){
     }
 
     if(test_option(opts,"config")){
-        cfg_dir=opts["config"][0];
+        cfg_dir=std::string(GMON_CONFIG_DIR)+opts["config"][0];
     }
     else{
         cfg_dir="";

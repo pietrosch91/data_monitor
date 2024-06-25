@@ -5,7 +5,7 @@ detector::~detector(){
       for(int i=0;i<channels.size();i++) delete channels[i];
 }
 
-detector::detector(char* file) : plotc(file,file,400,400) {
+detector::detector(const char* file) : plotc(file,file,400,400) {
     std::ifstream ifs(file);
     std::string ll;
     getline(ifs,ll);

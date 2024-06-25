@@ -2,7 +2,7 @@
 
 file(GLOB SOURCES src/*.cxx)
 file(GLOB INCLUDES inc/*.h)
-file(GLOB CFG cfg/*)
+file(GLOB CFG cfg/*.dat)
 
 add_executable(spynew progs/spynew.cxx ${SOURCES})
 add_dependencies(spynew garfParser zmq_garfield_comm)
@@ -43,7 +43,7 @@ target_link_libraries(spy_tracer PUBLIC
 install(TARGETS spy_tracer RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 
-install(FILES ${CFG} DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES ${CFG} DESTINATION ${CONFIG_DIR}/garfield/spy)
 
 
 add_executable(spy_fpga progs/spy_fpga.cxx ${SOURCES})
@@ -65,4 +65,10 @@ target_link_libraries(spy_fpga PUBLIC
                     garfParser
 )
 install(TARGETS spy_fpga RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+target_compile_definitions(spynew PUBLIC SPY_CONFIG_DIR=\"${CONFIG_DIR}/garfield/spy\")
+target_compile_definitions(spy_tracer PUBLIC SPY_CONFIG_DIR=\"${CONFIG_DIR}/garfield/spy\")
+target_compile_definitions(spy_fpga PUBLIC SPY_CONFIG_DIR=\"${CONFIG_DIR}/garfield/spy\")
+
+
 

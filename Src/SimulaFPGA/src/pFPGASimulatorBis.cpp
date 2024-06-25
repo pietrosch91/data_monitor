@@ -1,7 +1,7 @@
 #include "pFPGASimulatorBis.h"
 void pFPGASimulatorBis::InitFromFile(char *fname){//,int isembedded,string emb_name){
 	printf("Init from file\n");
-	pFPGANetlistParser::ParseFile(fname,(char*)(string(fname)+".parsed").c_str());
+	pFPGANetlistParser::ParseFile(fname);//,(char*)(string(fname)+".parsed").c_str());
 	input.open((char*)(string(fname)+".parsed").c_str());
 	Do_Debug=false;
 	NP=NPConst=NPIn=NPOut=NS=NSIn=NSOut=NSInt=NSVis=NPP=NBlocks=NDebuggers=0;

@@ -1,0 +1,11 @@
+<config>
+    <generator query_text="VAR=>dsp_rawmax;dsp_bl;dsp_slow;fpga_e">
+        <generator query="STR=>1:8">
+            <page name="RCo Si StripSTR VAR" nx="4" ny="2">
+                <generator query="SEC=>1:8">
+                    <histo title="Sector SEC">VAR_settSEC_stripSTR</histo>
+                </generator>
+            </page>
+        </generator>
+    </generator>
+</config>
