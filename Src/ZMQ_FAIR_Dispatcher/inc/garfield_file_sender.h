@@ -30,17 +30,30 @@
 #include <assert.h>
 #include "zmq.hpp"
 #include <vector>
-#include "SimulaClasses.h"
+#include "dspbo_board_parameters.h"
 
+//MSG OPCODES
+#define RCV_ERROR 0
+#define IGNORE 'I'
+#define DISPATCHER_PARAM 'D'
+#define ACQ_PARAM 'A'
+#define HEADER_TYPE 'H'
+#define EVENT_TYPE 'E'
+#define EOF_TYPE 'X'
 
+#define MAX_EVSIZE_BYTES 2000001
 #define MAX_EVSIZE 500000
 
 struct raw_event{
     uint64_t event_size;
-    unsigned int ev_buffer[MAX_EVSIZE];
+    char databuf[MAX_EVSIZE_BYTES];
+    uint32_t *ev_buffer;
 };
 
 class garfield_file_sender{
+    size_t hsize;
+    char *runheader;
+    char header_mode=DISPATCHER_PARAM;
 
     char settings_name[200];
 
@@ -54,7 +67,7 @@ class garfield_file_sender{
     int nlines_db;
 
     size_t bytesread;
-    char msg_buffer[50000];
+    char msg_buffer[100000];
     int ev_count=0;
 
     // #define EV_DEBUG
@@ -74,14 +87,17 @@ class garfield_file_sender{
     std::vector<dspbo_data*> fpga_data;
 
     void send_header(zmq::socket_t* _sock);
+    void send_modules(zmq::socket_t* _sock);
     bool read_event(int ftab,zmq::socket_t* _sock);
 //     bool read_bank(int ftab);
     void send_event(raw_event &ev,zmq::socket_t* _sock);
 
 //     void send_bank(zmq::socket_t* _sock);
     int init_modules(int ftab);
+    void read_header(int ftab);
 
 public:
+    void set_header_mode(char hm);
     void process(const char* fpath,zmq::socket_t* _sock);
 };
 

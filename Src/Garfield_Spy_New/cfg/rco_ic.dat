@@ -1,0 +1,10 @@
+#First Line is the detector definition, then the channels
+RCo_IC -23 23 -23 23
+Sect1 2150 ring 12 7.9 157.5 21.5
+Sect2 2151 ring 12 7.9 112.5 21.5
+Sect3 2152 ring 12 7.9 67.5 21.5
+Sect4 2153 ring 12 7.9 22.5 21.5
+Sect5 2154 ring 12 7.9 -22.5 21.5
+Sect6 2155 ring 12 7.9 -67.5 21.5
+Sect7 2156 ring 12 7.9 -112.5 21.5
+Sect8 2157 ring 12 7.9 -157.5 21.5

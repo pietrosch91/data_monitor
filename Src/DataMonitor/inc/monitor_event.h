@@ -28,6 +28,7 @@ private:
     std::map<int32_t,monitor_channel*> chmap;
 
 public:
+
     monitor_event();
     void prepare_event();
     void map_event();
@@ -44,6 +45,8 @@ public:
     const monitor_channel* operator[](int32_t ch) const;
     monitor_channel* get_next_empty();
     void increment_channel();
+
+//     void calibrate(std::map<int32_t,monitor_channel_calibrator*>* calimap);
 
 };
 #endif

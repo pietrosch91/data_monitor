@@ -1,12 +1,11 @@
 #include <monitor_catselect.h>
-#include "monitor_manager.h"
-
+#include "monitor_configuration.h"
 
 ClassImp(monitor_catselect);
 
 monitor_catselect::monitor_catselect(): TGTransientFrame(){
     //Recover the available categories
-    nomi=monitor_manager::get_categories();
+    nomi=monitor_configuration::get_categories();
     AddFrame(new TGLabel(this, "Which categories do you want to load?"), new TGLayoutHints(kLHintsLeft|kLHintsCenterY,5,10,3,2));
     AddFrame(new TGLabel(this, "Select one or more...."), new TGLayoutHints(kLHintsLeft|kLHintsCenterY,5,2,3,5));
 
@@ -14,24 +13,11 @@ monitor_catselect::monitor_catselect(): TGTransientFrame(){
     listbox->SetMultipleSelections(1);
 
     for(unsigned int i=0;i<nomi->size();i++){
-        std::string catname=nomi->operator[](i);
-        catname=catname.substr(catname.find_last_of('/')+1);
-        catname=catname.substr(0,catname.length()-4);
+        std::string catname=nomi->operator[](i).name;
+//         catname=catname.substr(catname.find_last_of('/')+1);
+//         catname=catname.substr(0,catname.length()-4);
 
         listbox->AddEntry(catname.c_str(),i);
-//         // checked!?
-//         unsigned int temp=0;
-//         FILE *f=fopen("last_used_categories.dat","r");
-//         if(f!=NULL)
-//         {
-//             while(fscanf(f,"%d",&temp)>0)
-//                 if(temp==i)
-//                 {
-//                     listbox->Select(i);
-//                     break;
-//                 }
-//                 fclose(f);
-//         }
     }
     listbox->Resize(250, 150);
 
@@ -61,30 +47,8 @@ monitor_catselect::monitor_catselect(): TGTransientFrame(){
 void monitor_catselect::HandleOk(){
     for(int i=0;i<nomi->size();i++){
         if(listbox->GetEntry(i)->IsActive()){
-            monitor_manager::loadPages(nomi->operator[](i).c_str(),true);
+            monitor_configuration::initialize_category(nomi->operator[](i).name);
         }
     }
     UnmapWindow();
 }
-/*
-    std::vector<TString> risultati;
-    TList l;
-    listbox->GetSelectedEntries(&l);
-    FILE *f=fopen("last_used_categories.dat","w");
-    if(f!=NULL)
-    {
-        for(int i=0;i<l.GetSize();i++)
-        {
-            printf("Category \"%s\" selected\n", l.At(i)->GetTitle());
-            fprintf(f,"%d ",((TGLBEntry*)l.At(i))->EntryId());
-            risultati.push_back( l.At(i)->GetTitle());
-        }
-        fclose(f);
-    }
-
-    printf("%d selezionati\n",(int) risultati.size());
-    if(risultati.size()==0) return;
-    *nomi= risultati;
-    UnmapWindow();
-    //    Delete();
-}*/

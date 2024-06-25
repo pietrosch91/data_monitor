@@ -1,7 +1,3 @@
-
-
-
-
 #include <iostream>
 #include <vector>
 #include <string>
@@ -36,9 +32,13 @@
 #include <vector>
 
 #include "garf_parser.h"
+#include "monitor_configuration.h"
 #include "monitor_manager.h"
 #include "monitor_gui.h"
 #include "monitor_options.h"
+#include "garfield_file_receiver.h"
+
+// #include "monitor_fileparser.h"
 
 zmq::context_t _ctx;
 
@@ -59,34 +59,48 @@ bool use_live_data=false;
 
 std::string cfg_dir;
 
+#define RECEIVER_DISPATCH 0
+#define RECEIVER_LIVE_SIM 1
+#define RECEIVER_OLD_ACQ 2
 
-void process_inbound(int port,char* _host){
-    sleep(2);
-    char cinfo[200];
-    sprintf(cinfo,"tcp://%s:%d",_host,port);
 
-    zmq::socket_t *_sock;
-    zmq::message_t _msg;
+monitor_manager<std::string> my_monitor;
 
-     _sock=new zmq::socket_t(_ctx,zmq::socket_type::sub);
-    _sock->connect(cinfo);
-    _sock->setsockopt(ZMQ_SUBSCRIBE, "", 0);
 
-    monitor_event ev;
+void process_inbound(int recv_mode,int port,char* _host,std::string runlist){
+    bool par_rec=false;
+    my_monitor.wait_running();
+    garfield_file_receiver my_receiver;
+
+    switch(recv_mode){
+        case RECEIVER_DISPATCH:
+            my_receiver.set_new();
+            my_receiver.init_dispatcherdata(_host,port,std::string(runlist));
+            break;
+        case RECEIVER_LIVE_SIM:
+            my_receiver.set_new();
+            my_receiver.init_livedata(_host,port);
+            break;
+        case RECEIVER_OLD_ACQ:
+            my_receiver.set_old();
+            my_receiver.init_livedata(_host,port);
+            break;
+        default:
+            exit(1);
+    }
 
     while(true){
-        try{
-            _sock->recv(&_msg);
-        }catch(zmq::error_t &e){
-           std::cout<<"ERRORRRRRRRR\n";
-           continue;
+        char tp=my_receiver.receive();
+        if(tp==EVENT_TYPE){
+            my_monitor.addEvent(my_receiver.last_data);
         }
-        std::string ms((char*)_msg.data(),_msg.size());
-        if(ms.substr(0,10).compare("PARAMETERS")==0) continue;
-//         garf_parse_fast(ms,&ev);
-        monitor_manager::addEvent(ms);
-     }
+        else if(tp==DISPATCHER_PARAM || tp==ACQ_PARAM || tp==HEADER_TYPE){
+           std::vector<dspbo_data*>* db=my_receiver.parse_dspbodata();
+           load_fpga_settings (db);
+        }
+    }
 }
+
 
 std::thread thread_dispatcher;
 std::thread thread_live;
@@ -168,37 +182,26 @@ int main(int argc,char **argv){
     }
 
 
-//     if(test_option(opts,"vsn")){
-//         option_t opt=opts["vsn"];
-//         vsnmin=stoi(opt[0]);
-//         if(opt.size()>1){
-//             vsnmax=stoi(opt[1]);
-//         }
-//         else{
-//             vsnmax=vsnmin;
-//         }
-//      }
-//      else{
-//          vsnmax=vsnmin=0;
-//      }
-//
-//      if(vsnmax<vsnmin){
-//          uint16_t tmp=vsnmin;
-//          vsnmin=vsnmax;
-//          vsnmax=tmp;
-//      }
+
+//     monitor_manager::test_ch("chtest.xml");
     if(cfg_dir.empty()){
-        monitor_manager::addVariables(garf_vmap);
-        monitor_manager::loadChannels("testvsn.dat");
-        monitor_manager::loadHisto("testhisto.dat");
-        monitor_manager::loadPages("testpages.dat");
+        exit(1);
+//         monitor_manager::addVariables(garf_vmap);
+//         monitor_manager::loadChannels("testvsn.dat");
+//         monitor_manager::loadHisto("testhisto.dat");
+//         monitor_manager::loadPages("testpages.dat");
     }
     else{
-        monitor_manager::initialize(garf_vmap,cfg_dir.c_str());
+        monitor_configuration::load_config(garf_vmap,reset_calibrator,cfg_dir.c_str());
+//         getchar();
+        monitor_configuration::initialize_data_structure();
     }
+
+
 
 //Test new dispatcher
     if(use_monitor_data){
+    }/*
         char cinfo[200];
         sprintf(cinfo,"tcp://%s:%d",disp_host,disp_port);
 
@@ -221,54 +224,24 @@ int main(int argc,char **argv){
 
         thread_dispatcher=std::thread(process_inbound,actual_port,disp_host);
         _sock->close();
-    }
-    if(use_live_data) thread_live=std::thread(process_inbound,daq_port,daq_host);
+    }*/
+    if(use_live_data) thread_live=std::thread(process_inbound,RECEIVER_LIVE_SIM,daq_port,daq_host,"");
 
-//OLD
-//     _sock=new zmq::socket_t(_ctx,zmq::socket_type::sub);
-//     _sock->connect(cinfo);
-//     _sock->setsockopt(ZMQ_SUBSCRIBE, "", 0);
-
-//     zth=std::thread(process_inbound);
-//     for(int i=0;i<NFIFOS;i++){
-//         dth[i]=std::thread(process_worker,i);
-//     }
-
-
-//     _sock->recv(&FPGA_settings);
-
-//     TApplication *rootapp=new TApplication("GARF SPY GUI", &argc, argv);
-
-    //gg=TGraph();
-//     c=new TCanvas("c","c",800,600);
-//     c->Divide(2,2);
 
 
     monitor_gui *gui=new monitor_gui( &locmutex);
     gui->UpdateInfo();
     gui->MapWindow();
-//     getchar();
 
-//     drawpage();
-//     signal(SIGINT,increment);
+//     std::vector<std::string> test;
+//     parse_file("test1.dat",&test);
+//     parse_file("test2.dat",&test);
+//     for(int i=0;i<test.size();i++) printf("%d : %s\n",i,test[i].c_str());
 
 
-//     zmqthread=new TThread("zmt",process_inbound,nullptr);
-//     zmqthread->Run();
 
-//    drawthread=new TThread("ddt",process_draw,nullptr);
-//     drawthread->Run();
-//
 
-/*
-    printf("calling apprun\n");
-    rootapp->Run();*/
-//     });
-
-//     while(1){
-//         sleep(1);
-//     }
-    monitor_manager::Run(garf_parse_fast);
+    my_monitor.Run(garf_parse_fast);
     printf("Eccolo\n");
 }
 

@@ -1,6 +1,6 @@
 //Ottanelli 21-6-17 modified class Settings. Debug variables now declared as arrays, interp and recon coeffs declared as int64_t[] instead of int[] for compatibility with new simulation
-#ifndef __SIMULA_CLASSES
-#define __SIMULA_CLASSES
+#ifndef __DSPBO_DB
+#define __DSPBO_DB
 
 #include <vector>
 #include <cstdint>
@@ -21,6 +21,7 @@
 #include <TAxis.h>
 #include <TMatrixF.h>
 #include <TMatrixD.h>*/
+
 
 
 class  dspbo_param{ 

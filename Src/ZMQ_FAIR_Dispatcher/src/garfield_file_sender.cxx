@@ -1,31 +1,44 @@
 #include "garfield_file_sender.h"
 
-void garfield_file_sender::send_header(zmq::socket_t* _sock){
+void garfield_file_sender::send_modules(zmq::socket_t* _sock){
     FILE *datiFPGA=fopen(settings_name,"r");
     struct stat buf;
     stat(settings_name,&buf);
-    char name[]="PARAMETERS";
+    char name[]="SIMPARAMET";
     size_t nlen=strlen(name);
 
-    strcpy(msg_buffer,name);
-    *((unsigned short *)(msg_buffer+nlen))=vsn_to_display;
-    fread(msg_buffer+nlen+sizeof(unsigned short),sizeof(char),buf.st_size,datiFPGA);
-
-    size_t msg_len=nlen+sizeof(unsigned short)+buf.st_size*sizeof(char);
+    msg_buffer[0]=DISPATCHER_PARAM;
+//     strcpy(msg_buffer,name);
+//     *((unsigned short *)(msg_buffer+nlen))=vsn_to_display;
+    fread(msg_buffer+1,sizeof(char),buf.st_size,datiFPGA);
+    size_t msg_len=1+buf.st_size*sizeof(char);
     zmq::message_t msg(msg_buffer,msg_len);
     _sock->send(msg,0);
     fclose(datiFPGA);
+}
+
+
+void garfield_file_sender::send_header(zmq::socket_t* _sock){
+    msg_buffer[0]=HEADER_TYPE;
+//     strcpy(msg_buffer,name);
+//     *((unsigned short *)(msg_buffer+nlen))=vsn_to_display;
+    memcpy(msg_buffer+1,runheader,hsize);
+//     fread(msg_buffer+1,sizeof(char),buf.st_size,datiFPGA);
+    size_t msg_len=1+hsize;
+    zmq::message_t msg(msg_buffer,msg_len);
+    _sock->send(msg,0);
 }
 
 bool garfield_file_sender::read_event(int ftab,zmq::socket_t* _sock){
 //     printf("Reading event\n");
     raw_event ev;
     ev.event_size=0;
+    ev.ev_buffer=(uint32_t*)(ev.databuf+1);
     bool overload=false;
     unsigned int val;
     //move on until start of event is found
     while(true){
-        size_t nread=read(ftab,&val,sizeof(unsigned int));
+        size_t nread=read(ftab,&val,sizeof(uint32_t));
         if(val==0x31000000) break;
         else if(nread==0) return false; //EOF reached
     }
@@ -33,7 +46,7 @@ bool garfield_file_sender::read_event(int ftab,zmq::socket_t* _sock){
     ev.event_size++;
     //         printf("Entro nel loop\n");
     while(true){
-        size_t nread=read(ftab,&val,sizeof(unsigned int));
+        size_t nread=read(ftab,&val,sizeof(uint32_t));
         bytesread+=nread;
         if(nread==0) return false; //EOF reached
         if(val==0xFFFFFFFF) break; //End of event
@@ -94,7 +107,8 @@ void garfield_file_sender::send_event(raw_event &ev,zmq::socket_t* _sock){
         }
     }
 #endif
-    zmq::message_t msg(ev.ev_buffer,ev.event_size*sizeof(unsigned int));
+    ev.databuf[0]=EVENT_TYPE;
+    zmq::message_t msg(ev.databuf,ev.event_size*sizeof(uint32_t)+1);
     _sock->send(msg,0);
     usleep (EVENT_SLEEP);
 }
@@ -107,6 +121,18 @@ void garfield_file_sender::send_bank(zmq::socket_t* _sock){
     }
     usleep(BANK_SLEEP);
 }*/
+
+void garfield_file_sender::read_header(int ftab){
+    if(runheader!=nullptr) delete[] runheader;
+    read(ftab,dbline,DB_SIZE);
+    bytesread+=DB_SIZE;
+    sscanf(dbline,"%d",&nbytes_db);
+    nlines_db=nbytes_db/DB_SIZE -1;
+    runheader=new char[nbytes_db];
+    memcpy(runheader,dbline,DB_SIZE);
+    read(ftab,runheader+DB_SIZE,DB_SIZE*(nlines_db-1));
+    hsize=nbytes_db;
+}
 
 
 int garfield_file_sender::init_modules(int ftab){
@@ -241,6 +267,11 @@ int garfield_file_sender::init_modules(int ftab){
     return 0;
 }
 
+void garfield_file_sender::set_header_mode(char hm){
+    header_mode=hm;
+    if(header_mode!=DISPATCHER_PARAM) header_mode=HEADER_TYPE;
+}
+
 void garfield_file_sender::process(const char* fpath,zmq::socket_t* _sock){
     int frun=open(fpath,O_RDONLY,0777);
     if(frun<0){
@@ -251,9 +282,16 @@ void garfield_file_sender::process(const char* fpath,zmq::socket_t* _sock){
     bytesread=TITLE_SIZE;
     printf("Run Title :\n%s\n",title);
 
-    init_modules(frun);
-    printf("Modules initialized\n");
-    send_header(_sock);
+    if(header_mode==DISPATCHER_PARAM){
+        init_modules(frun);
+        printf("Modules initialized\n");
+        send_modules(_sock);
+    }
+    else{
+        read_header(frun);
+        printf("Header initialized\n");
+        send_header(_sock);
+    }
     printf("Sent header\n");
     bank_size=0;
     bank_nev=0;

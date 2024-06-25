@@ -64,7 +64,7 @@
 
 class monitor_catselect: public TGTransientFrame{
  public:
-  std::vector<std::string> *nomi;
+  std::vector<monitor_category_info>* nomi;
 
   std::vector<TGCheckButton *> checks;
   TGListBox *listbox;

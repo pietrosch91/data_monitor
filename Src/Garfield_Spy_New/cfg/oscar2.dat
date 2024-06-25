@@ -1,0 +1,41 @@
+#First Line is the detector definition, then the channels
+Oscar2 -20 20 -10 10
+
+#PADS
+Pad1 13150  rect -16 6 1.9 1.9
+Pad2 13151  rect -12 6 1.9 1.9
+Pad3 13152  rect -8 6 1.9 1.9
+Pad4 13153  rect -4 6 1.9 1.9
+Pad5 13154  rect -16 2 1.9 1.9
+Pad6 13155  rect -12 2 1.9 1.9
+Pad7 13156  rect -8 2 1.9 1.9
+Pad8 13157  rect -4 2 1.9 1.9
+
+Pad9 13170  rect -16 -2 1.9 1.9
+Pad10 13171 rect -12 -2 1.9 1.9
+Pad11 13172 rect -8 -2 1.9 1.9
+Pad12 13173 rect -4 -2 1.9 1.9
+Pad13 13174 rect -16 -6 1.9 1.9
+Pad14 13175 rect -12 -6 1.9 1.9
+Pad15 13176 rect -8 -6 1.9 1.9
+Pad16 13177 rect -4 -6 1.9 1.9
+
+#Strips
+
+Strip1 13110  rect 10 7.5 8 0.4
+Strip2 13111  rect 10 6.5 8 0.4
+Strip3 13112  rect 10 5.5 8 0.4
+Strip4 13113  rect 10 4.5 8 0.4
+Strip5 13114  rect 10 3.5 8 0.4
+Strip6 13115  rect 10 2.5 8 0.4
+Strip7 13116  rect 10 1.5 8 0.4
+Strip8 13117  rect 10 0.5 8 0.4
+
+Strip9 13130  rect 10 -0.5 8 0.4
+Strip10 13131 rect 10 -1.5 8 0.4
+Strip11 13132 rect 10 -2.5 8 0.4
+Strip12 13133 rect 10 -3.5 8 0.4
+Strip13 13134 rect 10 -4.5 8 0.4
+Strip14 13135 rect 10 -5.5 8 0.4
+Strip15 13136 rect 10 -6.5 8 0.4
+Strip16 13137 rect 10 -7.5 8 0.4

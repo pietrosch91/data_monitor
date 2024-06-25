@@ -1,4 +1,4 @@
-#include "monitor_manager.h"
+#include "monitor_configuration.h"
 #include "monitor_hfiller.h"
 
 #include <TASImage.h>
@@ -7,6 +7,7 @@
 #include <TEnv.h>
 
 #include "monitor_gui.h"
+#include "monitor_zoom_gui.h"
 
 #define USE_MENU
 #define INFO_UPDATE_TIME   5    /* secondi */
@@ -23,11 +24,13 @@ enum{
 
     MENU_NEXTPAGE,
     MENU_PREVIOUSPAGE,
+    MENU_CLEARALL,
+    MENU_CLEARPAGE,
 
     MENU_PAGES=10000
 };
 
-
+std::map<monitor_hfiller*,monitor_zoom_gui*> monitor_gui::zoomed_canvases=std::map<monitor_hfiller*,monitor_zoom_gui*>();
 monitor_gui *monitor_gui::thegui=0;
 
 int monitor_gui::is_working=0;
@@ -71,7 +74,7 @@ int getmem(){
 }
 
 
-
+#ifndef SKIP_MONITOR_GUI
 /*********************************/
 int monitor_gui::Ask(const char *frase, int buttons){
     //  NO_RECURSIVE();
@@ -104,7 +107,7 @@ monitor_gui::monitor_gui( TMutex *m, TString *f):  TGMainFrame(gClient->GetRoot(
     mutex=m;
     TGMainFrame *fMain=this;
     //pagine_histos=&(HistoManager::the_pages);
-    nlast=-1;
+//     nlast=-1;
 
     Pixel_t green;
     gClient->GetColorByName("green", green);
@@ -133,6 +136,8 @@ monitor_gui::monitor_gui( TMutex *m, TString *f):  TGMainFrame(gClient->GetRoot(
 
     menuhistos->AddEntry("Next Page",MENU_NEXTPAGE);
     menuhistos->AddEntry("Previous Page",MENU_PREVIOUSPAGE);
+    menuhistos->AddEntry("Clear Current Page",MENU_CLEARPAGE);
+    menuhistos->AddEntry("Clear All Histos",MENU_CLEARALL);
     menuhistos->AddSeparator();
     //   menuhistos->AddEntry("1D: use Log Y",MENU_LOGY);
     //   menuhistos->AddEntry("2D: use Log Z",MENU_LOGZ);
@@ -221,16 +226,16 @@ monitor_gui::monitor_gui( TMutex *m, TString *f):  TGMainFrame(gClient->GetRoot(
     //   // questa parte DEVE essere uguale per il combo e per i menu:
     //   // faccio tutto qui.
     combo_pages= new TGComboBox(hframe,COMBO_ID);
-    for(int i=0;i<monitor_manager::get_page_count();i++){
-        combo_pages->AddEntry(monitor_manager::get_page_name(i).c_str(),i);
+    for(int i=0;i<monitor_configuration::get_page_count();i++){
+        combo_pages->AddEntry(monitor_configuration::get_page_name(i).c_str(),i);
     }
 
 
-    std::vector<std::string>* catlist=monitor_manager::get_implemented_cats();
-    std::map<std::string,std::map<std::string,uint32_t>>* pmap=monitor_manager::get_cat_structure();
+    std::vector<monitor_category_info *>* catlist=monitor_configuration::get_implemented_cats();
+    std::map<std::string,std::map<std::string,uint32_t>>* pmap=monitor_configuration::get_cat_structure();
 
     for(int i=0;i<catlist->size();i++){
-        std::string catname=(*catlist)[i];
+        std::string catname=(*catlist)[i]->name;
         TGPopupMenu* lastcatpop=new TGPopupMenu(gClient->GetRoot());
         menucat->AddPopup(catname.c_str(),lastcatpop);
 
@@ -241,64 +246,11 @@ monitor_gui::monitor_gui( TMutex *m, TString *f):  TGMainFrame(gClient->GetRoot(
         }
     }
 
-    //   int num=0;
-    //   TGPopupMenu* lastcatpop=NULL;
-    //   TGPopupMenu* lastpagpop=NULL;
-    //   int Nhisto=0;
-    //
-    //   TString last_cat;
-    //   for(HMAP::iterator i=pagine_histos->begin(); i!= pagine_histos->end();i++)
-    //     {
-    //       int N=i->second.size();
-    //       TString pretty=Form("[%2.2d h] %s",N, i->first.Data()+5);
-    //
-    //       combo_pages->AddEntry(pretty.Data(),num);
-    //
-    // #ifdef USE_MENU
-    //
-    //       //-------------- MENU ------------------------------------
-    //       int menuid=num + MENU_PAGES;
-    //       char category[1000];
-    //       strcpy(category, i->first.Data()+5);
-    //       TString titolo=strstr(category,":")+1;
-    //       *strstr(category,":")=0;
-    //
-    //       //      printf("category= %s\n", category);
-    //       if(last_cat!=category)
-    // 	{
-    // 	  last_cat=category;
-    // 	  lastcatpop=new TGPopupMenu(gClient->GetRoot());
-    // 	  menuhistos->AddPopup(Form("Category %s", category),lastcatpop);
-    // 	  Nhisto=0;
-    // 	}
-    //       const int Nmax=30;
-    //       if(Nhisto%Nmax==0)
-    // 	{
-    // 	  lastpagpop=new TGPopupMenu(gClient->GetRoot());
-    // 	  lastcatpop->AddPopup(Form("Pages %d .. %d", Nhisto+1, Nhisto+Nmax) ,lastpagpop);
-    // 	}
-    //       Nhisto++;
-    //
-    //
-    //
-    //       lastpagpop->AddEntry(titolo,menuid);
-    //       //-------------- MENU ------------------------------------
-    // #endif
-    //       nomi.push_back(i->first.Data());
-    //       num++;
-    //     }
-    //   printf("Aggiunte %d pagine\n", num);
+    combo_pages->SetHeight(25);
+    combo_pages->SetWidth(400);
+    combo_pages->Connect("Selected(int)","monitor_gui",this,"SelectedPage(int)");
 
-    //   menuhistos->AddSeparator();
-    //   menuhistos->AddEntry("Reset ALL histos...",MENU_RESET_ALL);
-    //   menuhistos->AddEntry("Reset current page...", MENU_RESET_PAGE);
-
-
-      combo_pages->SetHeight(25);
-      combo_pages->SetWidth(400);
-      combo_pages->Connect("Selected(int)","monitor_gui",this,"SelectedPage(int)");
-
-      hframe->AddFrame(combo_pages, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,3,3,3,3));
+    hframe->AddFrame(combo_pages, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,3,3,3,3));
     /*******************************************************************/
     draw = new TGTextButton(hframe,"*** Update! ***", DRAW_ID);
     draw->Connect("Clicked()","monitor_gui",this,"DrawPage()");
@@ -312,31 +264,6 @@ monitor_gui::monitor_gui( TMutex *m, TString *f):  TGMainFrame(gClient->GetRoot(
     TGTextButton *next = new TGTextButton(hframe,"Next Page", DRAW_ID);
     next->Connect("Clicked()","monitor_gui",this,"NextPage()");
     hframe->AddFrame(next, new TGLayoutHints(kLHintsCenterX|kLHintsExpandX,5,5,3,4));
-
-    /*
-     / /   logx=new TGCheckButton(hframe,"X");          *
-     //   hframe->AddFrame(logx,  new TGLayoutHints(kLHintsCenterX,20,1,3,4));
-     #ifndef USE_MENU
-     logy=new TGCheckButton(hframe,"1D-LogY");
-     hframe->AddFrame(logy,  new TGLayoutHints(kLHintsCenterX,10,1,3,4));
-     logy->SetState(kButtonDown);
-
-     logz=new TGCheckButton(hframe,"2D-LogZ");
-     hframe->AddFrame(logz,  new TGLayoutHints(kLHintsCenterX,1,1,3,4));
-     logz->SetState(kButtonDown);
-
-     useaxes=new TGCheckButton(hframe,"Draw axes");
-     hframe->AddFrame(useaxes,  new TGLayoutHints(kLHintsCenterX,1,10,3,4));
-     useaxes->SetState(kButtonDown);
-     useaxes->Connect("Clicked()","GarfGui",this,"DrawPage()");
-
-     //  logx->Connect("Clicked()","GarfGui",this,"DrawPage()");
-     logy->Connect("Clicked()","GarfGui",this,"DrawPage()");
-     logz->Connect("Clicked()","GarfGui",this,"DrawPage()");
-
-     #endif
-     */
-
 
 
     combo_up= new TGComboBox(hframe);
@@ -357,19 +284,6 @@ monitor_gui::monitor_gui( TMutex *m, TString *f):  TGMainFrame(gClient->GetRoot(
 
     hframe->AddFrame(combo_up, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,3,3,3,3));
 
-    /*
-     # ifndef USE_MENU                                    *
-     lab_nevs=new TGLabel(hframe2, "[send bugs to bardelli@fi.infn.it]   ");
-     hframe2->AddFrame(lab_nevs, new TGLayoutHints(kLHintsExpandX,5,5,3,4));
-     TGLabel *doppio=new TGLabel(hframe2, " DoubleClick to popup! ");
-     doppio->ChangeBackground(green);
-     hframe2->AddFrame(doppio, new TGLayoutHints(kLHintsCenterX,5,5,3,4));
-     #else
-     TGLabel *doppio=new TGLabel(hframe, " DoubleClick to popup! ");
-     doppio->ChangeBackground(green);
-     hframe->AddFrame(doppio, new TGLayoutHints(kLHintsRight,5,5,3,4));
-     // non hframe 2!!
-     #endif*/
 
     //  this->Connect("CloseWindow()","GarfGui",this,"MyExit()");
     fMain->AddFrame(hframe, new TGLayoutHints(kLHintsLeft|kLHintsExpandX,2,2,2,2));
@@ -401,56 +315,91 @@ monitor_gui::monitor_gui( TMutex *m, TString *f):  TGMainFrame(gClient->GetRoot(
 
     fEcanvas->GetCanvas()->Modified();
     fEcanvas->GetCanvas()->Update();
-    combo_pages->Select(0);/*monitor_manager::prev_page());
-    DrawPage();*/
+    combo_pages->Select(0);/*monitor_configuration::prev_page());*/
+    DrawPage();
+    DrawPage();
+    tlast=std::chrono::steady_clock::now();
     //  if(mutex!=NULL) mutex->UnLock();
 };
 
 /***********************************************************/
 /***********************************************************/
 /***********************************************************/
-void monitor_gui::DrawEmpty(){
-    drawn_histos.push_back(nullptr);
-    NO_RECURSIVEV();
-    //   static TLatex *l1=NULL;
-    //   static TLatex *l2=NULL;
-    //   if(l1==NULL)
-    //     {
-    //       l1=new TLatex(0.5,0.7,"NO HISTOGRAM!");
-    //       l1->SetTextAlign(22);
-    //       l1->SetTextSize(0.3);
-    //       //    l1->SetBit(TObject::kNotEditable);
-    //       l2=new TLatex(0.5,0.3,"Check detector!");
-    //       l2->SetTextAlign(22);
-    //       l2->SetTextSize(0.3);
-    //       //      l2->SetBit(TObject::kNotEditable);
-    //     }
-    static TLine *l1=NULL;
-    static TLine *l2=NULL;
-    static TLatex *l3=NULL;
-    if(l1==NULL){
-        const double delta=0.2;
-        l1=new TLine(0+delta,0+delta,1-delta,1-delta);
-        l1->SetLineWidth(3);
-        l1->SetLineColor(2);
-        l2=new TLine(0+delta,1-delta,1-delta,0+delta);
-        l2->SetLineWidth(3);
-        l2->SetLineColor(2);
-        l3= new TLatex(0.5,0.6,"?");
-        l3->SetTextAlign(21);
-        l3->SetTextColor(2);
-        l3->SetTextSize(2*l3->GetTextSize());
-        l3->Draw();
-        l1->SetBit(kCannotPick);
-        l2->SetBit(kCannotPick);
-        l3->SetBit(kCannotPick);
-    }
-    l1->Draw();
-    l2->Draw();
-    l3->Draw();
+// void monitor_gui::DrawEmpty(int padnum){
+//     data_pad->cd(padnum+1);
+//
+//     NO_RECURSIVEV();
+//     //   static TLatex *l1=NULL;
+//     //   static TLatex *l2=NULL;
+//     //   if(l1==NULL)
+//     //     {
+//     //       l1=new TLatex(0.5,0.7,"NO HISTOGRAM!");
+//     //       l1->SetTextAlign(22);
+//     //       l1->SetTextSize(0.3);
+//     //       //    l1->SetBit(TObject::kNotEditable);
+//     //       l2=new TLatex(0.5,0.3,"Check detector!");
+//     //       l2->SetTextAlign(22);
+//     //       l2->SetTextSize(0.3);
+//     //       //      l2->SetBit(TObject::kNotEditable);
+//     //     }
+//     static TLine *l1=NULL;
+//     static TLine *l2=NULL;
+//     static TLatex *l3=NULL;
+//     if(l1==NULL){
+//         const double delta=0.2;
+//         l1=new TLine(0+delta,0+delta,1-delta,1-delta);
+//         l1->SetLineWidth(3);
+//         l1->SetLineColor(2);
+//         l2=new TLine(0+delta,1-delta,1-delta,0+delta);
+//         l2->SetLineWidth(3);
+//         l2->SetLineColor(2);
+//         l3= new TLatex(0.5,0.6,"?");
+//         l3->SetTextAlign(21);
+//         l3->SetTextColor(2);
+//         l3->SetTextSize(2*l3->GetTextSize());
+//         l3->Draw();
+//         l1->SetBit(kCannotPick);
+//         l2->SetBit(kCannotPick);
+//         l3->SetBit(kCannotPick);
+//     }
+//     l1->Draw();
+//     l2->Draw();
+//     l3->Draw();
+// }
+//
+// void monitor_gui::DrawHisto(int padnum,monitor_hfiller *histo,std::string title){
+//     data_pad->cd(padnum+1);
+//     fillers[padnum]=histo;
+//     drawn_histos[padnum]=histo->Draw(title);
+//     histo->restore(drawn_histos[padnum],(TPad*)gPad);
+//     gPad->AddExec("myexec",TString::Format("monitor_gui::ZoomPad(%d)",padnum));
+//     gPad->Update();
+// }
+
+
+void monitor_gui::ZoomPad(Int_t padnum){
+    if(thegui==nullptr) return;
+    if(thegui->drawn_page==nullptr) return;
+    int p  = gPad->GetEvent();
+    if(p!=61) return;
+    monitor_hfiller* hnow=thegui->drawn_page->linkedhistos[padnum]; //thegui->fillers[padnum];
+    if(hnow==nullptr) return;
+    CreateZoomedPad(hnow);
+//     monitor_zoom_gui *mzg=new monitor_zoom_gui(hnow);
 }
 
+void monitor_gui::CreateZoomedPad(monitor_hfiller* zoomed_filler){
+    try{
+        monitor_zoom_gui* mzg=zoomed_canvases.at(zoomed_filler);
+        mzg->RaiseWindow();
+    }catch(std::out_of_range &e){
+        zoomed_canvases[zoomed_filler]=new monitor_zoom_gui(zoomed_filler);
+    }
+}
 
+void monitor_gui::RemoveZoomPad(monitor_hfiller* zoomed_filler){
+    zoomed_canvases.erase(zoomed_filler);
+}
 
 void monitor_gui::DrawPage(){
     //   if(status_timer==NULL)
@@ -462,134 +411,105 @@ void monitor_gui::DrawPage(){
     //     }
 
     /*************** AUTOUPDATE ************************/
-    static int last_autoupdate=time(NULL);
-    int updatenow=time(NULL);
-    if(updatenow-last_autoupdate>5*60) // 5 minuti
-    {
-        last_autoupdate=updatenow;
-        //       AutoUpdate(2);
-    }
+//     static int last_autoupdate=time(NULL);
+//     int updatenow=time(NULL);
+//     if(updatenow-last_autoupdate>5*60) // 5 minuti
+//     {
+//         last_autoupdate=updatenow;
+//         //       AutoUpdate(2);
+//     }
     /*************** AUTOUPDATE ************************/
 
 
     NO_RECURSIVEV();
     //  printf("NOW DRAWPAGE 2!!!!!!!!!\n");
     //int id=combo_pages->GetSelected();
-    monitor_page* nextpage=monitor_manager::get_selected_page();
+    monitor_page* nextpage=monitor_configuration::get_selected_page();
     //  printf("%d has been requested...\n", id);fflush(stdout);
     if(nextpage==nullptr) return;
     LINE();
 
     if(mutex!=NULL)    mutex->Lock();
-    //Sync Back the data
-    if(drawn_page){
-        for(int i=0;i<drawn_page->linkedhistos.size() && i<drawn_histos.size();i++){
-            if(drawn_page->linkedhistos[i]){
-                drawn_page->linkedhistos[i]->ReAlign(drawn_histos[i]);
-            }
-        }
-    }
+    if(drawn_page!=nullptr) drawn_page->UnDraw(data_pad);
+
+//     //Sync Back the data
+//     for(int i=0;i<fillers.size();i++){
+//         if(fillers[i]!=nullptr && drawn_histos[i]!=nullptr){
+//             data_pad->cd(i+1);
+//             fillers[i]->store(drawn_histos[i],(TPad*)gPad);
+// //             fillers[i]->ReAlign(drawn_histos[i]);
+//         }
+//     }
+
 
     PleaseWait();
+    gStyle->SetOptStat(1110);
+    la_title->SetText(0.5,0.65,nextpage->title.c_str());
+    head_pad->Modified();
+    head_pad->Update();
+    LINE();
+//     data_pad->cd();
+//     LINE();
+//     data_pad->Clear();
+//     LINE();
 
-    LINE();
-    data_pad->cd();
-    LINE();
-    data_pad->Clear();
-    LINE();
-
-    drawn_histos.clear();
-    LINE();
+//     drawn_histos.clear();
+//     fillers.clear();
+//     LINE();
     //  const char *name=(const char *) id;
-    int num=0;
-//     cp=(*pagine_histos)[id];
     nextpage->print();
 
-    /*HMAP::iterator i=(HMAP::iterator)(pagine_histos->begin() );
-     w hile(num!=id)                                    *
-     {
-     i++;
-     num++;
-}
-*/
+
     //   const char *name=(const char *) i->first.Data();
     //   printf("%s has been requested...\n", name);
-    LINE();
+//     LINE();
 
     //   vector<GAHisto*> current_page=pagine_histos->operator[] ( name  );
-    LINE();
+//     LINE();
     //  printf("devo disegnare %d histos...\n",current_page.size());
 
     /**************/
-    LINE();
-    TCanvas *ccc=(TCanvas *) gROOT->FindObject("mypad_0");
-    if(ccc!=NULL)
-        ccc->Close();
-    LINE();
+//     LINE();
+//     TCanvas *ccc=(TCanvas *) gROOT->FindObject("mypad_0");
+//     if(ccc!=NULL)
+//         ccc->Close();
+//     LINE();
 
     /*************************************************/
-    // divisione del pad:
-    int nx=nextpage->nx;
-    int ny=nextpage->ny;
-    nlast=nx*ny;
-    LINE();
-    if(nx!=1 || ny!=1)
-        data_pad->Divide(nx,ny,0.001,0.001);
-    LINE();
-    /*************************************************/
-    //  int is_logx=logx->GetState()==kButtonDown ? kTRUE  : kFALSE;
-    /*#ifndef USE_MENU
-     i nt no_border=useaxes->GetState()==kButtonDown ? 0*  : 1;
-     int is_logy=logy->GetState()==kButtonDown ? kTRUE  : kFALSE;
-     int is_logz=logz->GetState()==kButtonDown ? kTRUE  : kFALSE;
-     #else
-     int no_border=!menuhistos->IsEntryChecked(MENU_DRAWAXES);
-     int is_logy=menuhistos->IsEntryChecked(MENU_LOGY);
-     int is_logz=menuhistos->IsEntryChecked(MENU_LOGZ);
-     printf("Switches: logy=%d logz=%d noborder=%d\n", is_logy, is_logz, no_border);
-     #endif
-     */
-    LINE();
-    /*if(current_page.size()>16) // forced.
-     n o_border=1;                                    *
-     */
-    LINE();
-    for(unsigned int i=0;i<nextpage->linkedhistos.size();i++){
-        LINE();
-        data_pad->cd(i+1);
-        LINE();
-        if(nextpage->linkedhistos[i]==NULL){
-            LINE();
-            DrawEmpty();
-            continue;
-        }
-        // caso patologico di histo arbitrario ma senza entries...
-        //       if(cp->linkedhistos[i]->GetEntries()<2){
-        //         LINE();
-        //         DrawEmpty();
-        //         continue;
-        //       }
+    nextpage->Draw(data_pad);
+    drawn_page=nextpage;
 
-        LINE();
-        int is_2d=nextpage->linkedhistos[i]->getDimension()==2?1:0;
-        const char *opt="";
-        //       LINE();
-        //       if(is_logy && is_2d==0)
-        // 	gPad->SetLogy();
-        //   LINE();
-        //       if(is_logz && is_2d)
-        // 	gPad->SetLogz();
-        //   LINE();
+//     // divisione del pad:
+//     int nx=nextpage->nx;
+//     int ny=nextpage->ny;
+//     nlast=nx*ny;
+//     drawn_histos.reserve(nlast);
+//     fillers.reserve(nlast);
+//     for(int i=0;i<nlast;i++){
+//         drawn_histos.push_back(nullptr);
+//         fillers.push_back(nullptr);
+//     }
+//
+//
+//     LINE();
+//     if(nx!=1 || ny!=1)
+//         data_pad->Divide(nx,ny,0.001,0.001);
+//     LINE();
+//     /*************************************************/
+//     //  int is_logx=logx->GetState()==kButtonDown ? kTRUE  : kFALSE;
+//
+//     LINE();
+//     LINE();
+//     for(unsigned int i=0;i<nextpage->linkedhistos.size();i++){
+//         monitor_hfiller* hnow=nextpage->linkedhistos[i];
+//         if(hnow==nullptr){
+//             DrawEmpty(i);
+//         }
+//         else{
+//             DrawHisto(i,hnow,nextpage->histo_names[i]);
+//         }
+//     }
 
-        LINE();
-        drawn_histos.push_back(nextpage->linkedhistos[i]->Draw());
-        //       current_page[i]->histo->DrawCopy(opt);
-        LINE();
-
-        LINE();
-        gPad->Update();
-        LINE();
-    }
 
     // ho commentato questo che tanto verra' eseguito dal loop sui listofcanvasses
     //  data_pad->Modified();
@@ -660,7 +580,7 @@ void monitor_gui::BuildHeader()
     head_pad->cd();
 
 
-    TLatex *la_title= new TLatex(0.5,0.65,"DATA MONITOR");
+    la_title= new TLatex(0.5,0.65,"DATA MONITOR");
     la_title->SetTextAlign(22);
     la_title->SetTextSize(0.4);
     la_title->SetNDC();
@@ -705,8 +625,15 @@ void monitor_gui::BuildHeader()
 void monitor_gui::UpdateInfo(int force_up)
 {
     NO_RECURSIVEV();
-    if(is_endoffile)
-    {
+
+    monitor_ev_counter evnow=monitor_configuration::get_event_count();
+    std::chrono::time_point<std::chrono::steady_clock> tnow=std::chrono::steady_clock::now();
+    const std::chrono::duration<double> diff = tnow - tlast;
+    double ev_rate=(evnow.received-ev_last.received) / diff.count();
+    tlast=tnow;
+    ev_last=evnow;
+
+    if(is_endoffile){
         la_info->SetText(0.5,0.25,"***** END OF FILE *****");
         la_info->SetTextAlign(22);
         la_info->SetTextColor(2);
@@ -747,6 +674,9 @@ void monitor_gui::UpdateInfo(int force_up)
     mem /=1024.;
     /************* memory ****************/
 
+    la_info->SetText(0.5,0.25,Form("Last update: %2.2d:%2.2d:%2.2d : %.2lf kEVs received, %.2lf kEVs processed. Rate: %.2lf ev/s", t_hour,t_min,t_sec,(double)evnow.received/1000.,(double)(evnow.processed_ok+evnow.processed_bad)/1000.,ev_rate));
+    la_info->SetTextAlign(22);
+/*
     if(nevs_min[min1]==0 || nevs_min[min2]==0)
         la_info->SetText(0.12+0.005-IMG_D,0.25,
                          Form("Last update: %2.2d:%2.2d:%2.2d: %d kEVs (-- kEV/s last minute, %.2f kEV/s av) MEM=%.1f MB, FILE: %s",
@@ -754,7 +684,7 @@ void monitor_gui::UpdateInfo(int force_up)
         else
             la_info->SetText(0.12+0.005-IMG_D,0.25,
                              Form("Last update: %2.2d:%2.2d:%2.2d: %d kEVs (%.2f kEV/s last minute, %.2f kEV/s av) MEM=%.1f MB, FILE: %s",
-                                  t_hour,t_min,t_sec,evs_uptonow/1000,rate_min, rate,mem, filename.Data()));
+                                  t_hour,t_min,t_sec,evs_uptonow/1000,rate_min, rate,mem, filename.Data()));*/
 
 
             head_pad->Modified();
@@ -770,7 +700,7 @@ void monitor_gui::MyExit(){
     //      if(mutex!=NULL) mutex->Lock(); // stop analysis.
     //      usleep(100);
     printf("\n\n *** Bye Bye ***\n\n");
-    monitor_manager::Stop();
+//     monitor_manager::Stop();
 //     gApplication->Terminate();
     exit(0);
     sleep(2);
@@ -784,7 +714,7 @@ void monitor_gui::UpdateTimer(){
     int id=combo_up->GetSelected();
     if(id<=0) return; // 0 means Never.
     if(gPad==0) {printf("gPad=0!?\n"); update_timer->SetTime(1000); return; }
-    if(nlast<0) {printf("nlast=0!?\n");  update_timer->SetTime(1000); return; };
+//     if(nlast<0) {printf("nlast=0!?\n");  update_timer->SetTime(1000); return; };
     printf("NOW AUTOUPDATE TIMER:::::::::::::::::::::::::::::::::::...\n");
     update_timer->SetTime(id*1000);
     update_timer->TurnOn();
@@ -830,70 +760,22 @@ void monitor_gui::PleaseWaitDone()
 
 /********************************************/
 void monitor_gui::NextPage(){
-//     monitor_manager::next_page();
-    combo_pages->Select(monitor_manager::next_page());
+//     monitor_configuration::next_page();
+    combo_pages->Select(monitor_configuration::next_page());
 //     DrawPage();
 }
 
 void monitor_gui::PrevPage(){
-//     monitor_manager::prev_page();
-    combo_pages->Select(monitor_manager::prev_page());
+//     monitor_configuration::prev_page();
+    combo_pages->Select(monitor_configuration::prev_page());
 //     DrawPage();
 }
 
 
 void monitor_gui::SelectedPage(int page){
-    monitor_manager::select_page(page);
+    monitor_configuration::select_page(page);
     DrawPage();
 }
-/*
-
-void monitor_gui::ChangePage(int delta)
-{
-    NO_RECURSIVEV();
-    int id=HistoManager::current_page;
-    if(id<0)
-    {
-        HistoManager::current_page=0;
-        DrawPage();
-        return;
-    }
-
-    id += delta;
-    int N=HistoManager::the_pages.size();
-    if(id<0) id += N;
-    id %=N;
-    HistoManager::current_page=id;
-    DrawPage();
-}*/
-
-/********************************************************************/
-// void GarfGui::EndofFile(const vector<TString> skipped )
-// {
-//     //   NO_RECURSIVEV();
-//     //   is_endoffile=1;
-//     //   int retval;
-//     //   UpdateInfo();
-//     //   //  SetNEvs(-1,0);
-//     //
-//     //   TString message="\n"
-//     //     "          End of File(s)!!!          \n"
-//     //     "\n";
-//     //   if(skipped.size()>0)
-//     //     {
-//     //       message +=Form("\n %d file(s) have been skipped\ndue to a change in configuration:\n",
-//     // 		     skipped.size());
-//     //       for(unsigned int i=0;i<skipped.size();i++)
-//     // 	message += Form("  => %s\n", skipped[i].Data());
-//     //       printf("\n%s\n", message.Data());
-//     //       new TGMsgBox(gClient->GetRoot(), this,
-//     // 		   "End of File(s)",message.Data(),
-//     // 		   kMBIconStop,kMBOk, &retval);
-//     //     }
-//
-//
-//
-// }
 
 int monitor_gui::HandleMenu(int id){
     printf("%s chiamato con id=%d\n", __FUNCTION__, id);
@@ -912,6 +794,16 @@ int monitor_gui::HandleMenu(int id){
         case MENU_PREVIOUSPAGE:
             PrevPage();
             break;
+
+        case MENU_CLEARPAGE:
+            monitor_configuration::reset_page(monitor_configuration::get_selected_page_index());
+            DrawPage();
+            break;
+        case MENU_CLEARALL:
+            monitor_configuration::reset_all();
+            DrawPage();
+            break;
+
     }
     if(id>=MENU_PAGES){
       combo_pages->Select(id-MENU_PAGES);
@@ -922,4 +814,50 @@ int monitor_gui::HandleMenu(int id){
 
     return 0;
 }
+
+
+#else
+int monitor_gui::Ask(const char *frase, int buttons){}
+
+// GarfGui::GarfGui( HMAP *p, TMutex *m, TString *f):  TGMainFrame(gClient->GetRoot(),1000,800)
+monitor_gui::monitor_gui( TMutex *m, TString *f):  TGMainFrame(gClient->GetRoot(),1000,800){}
+
+void monitor_gui::DrawEmpty(int padnum){}
+
+void monitor_gui::DrawHisto(int padnum,monitor_hfiller *histo,std::string title){}
+
+void monitor_gui::ZoomPad(Int_t padnum){}
+
+void monitor_gui::CreateZoomedPad(monitor_hfiller* zoomed_filler){}
+
+void monitor_gui::RemoveZoomPad(monitor_hfiller* zoomed_filler){}
+
+void monitor_gui::DrawPage(){}
+
+void monitor_gui::BuildHeader(){}
+
+void monitor_gui::UpdateInfo(int force_up){}
+
+void monitor_gui::MyExit(){}
+
+void monitor_gui::UpdateTimer(){}
+
+void monitor_gui::SetNEvs(int N, int bad){}
+
+void monitor_gui::PleaseWait(){}
+
+void monitor_gui::PleaseWaitDone(){}
+
+void monitor_gui::NextPage(){}
+
+void monitor_gui::PrevPage(){}
+
+void monitor_gui::SelectedPage(int page){}
+
+int monitor_gui::HandleMenu(int id){
+    return 0;
+}
+
+#endif
+
 

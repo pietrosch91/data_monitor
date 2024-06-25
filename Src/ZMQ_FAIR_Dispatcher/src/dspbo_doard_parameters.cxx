@@ -1,6 +1,6 @@
 //Ottanelli 21-6-2017 Modified according to modifications in SimulaClasses.h
 
-#include "SimulaClasses.h"
+#include "dspbo_board_parameters.h"
 
 
   

@@ -63,18 +63,39 @@
 #include <signal.h>
 #include <string.h>
 #include <vector>
+#include <map>
+#include <chrono>
 
 #include "monitor_page.h"
+#include "monitor_zoom_gui.h"
+#include "monitor_configuration.h"
 
 class monitor_gui : public TGMainFrame {
 
 public:
+  monitor_ev_counter ev_last;
+  std::chrono::time_point<std::chrono::steady_clock> tlast;
+
+
+
+
+
+
   TMutex *mutex;
   monitor_gui( TMutex *m=nullptr, TString *f=nullptr);
 
-  std::vector<TH1* > drawn_histos;
+//   std::vector<monitor_hfiller*> fillers;
+//   std::vector<TH1* > drawn_histos;
 
-  void DrawEmpty();
+//zoom canvas management
+  static std::map<monitor_hfiller*,monitor_zoom_gui*> zoomed_canvases;
+  static void ZoomPad(Int_t padnum);
+  static void CreateZoomedPad(monitor_hfiller* zoomed_filler);
+  static void RemoveZoomPad(monitor_hfiller* zoomed_filler);
+
+
+//   void DrawHisto(int padnum,monitor_hfiller *histo,std::string title);
+//   void DrawEmpty(int padnum);
   void DrawPage();
 
   void BuildHeader();
@@ -101,6 +122,8 @@ public:
   void SelectedPage(int page);
 //   void ChangePage(int delta);
 
+
+
   ClassDef(monitor_gui,0);
 
 private:
@@ -119,9 +142,10 @@ private:
   TGPopupMenu *menucat;
   TGStatusBar *statusbar;
   TLatex *la_info;
+  TLatex *la_title;
   TPad *head_pad, *data_pad;
 
-  int nlast;
+//   int nlast;
   int  Nevs, Nevsbad;
 
   TGTransientFrame *please_wait;

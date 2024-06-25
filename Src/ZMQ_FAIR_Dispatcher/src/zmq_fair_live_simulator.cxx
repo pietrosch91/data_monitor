@@ -64,6 +64,7 @@
 //function to send all the files in a run
 void send_run(zmq::socket_t *_sock,std::string run_name){
     garfield_file_sender gfp;
+    gfp.set_header_mode(HEADER_TYPE);
     gfp.process(run_name.c_str(),_sock);
 }
 
@@ -84,6 +85,7 @@ int main(int argc,char** argv){
     char cinfo[200];
     sprintf(cinfo,"tcp://*:%d",LIVEDATA_PORT);
     _sock->bind(cinfo);
+    sleep(1);
 
     while(true){
         send_run(_sock,file);

@@ -1,5 +1,10 @@
 // #include "garf_parsed_vsn.h"
 #include "monitor_event.h"
+#include "monitor_channel.h"
+// #include "monitor_manager.h"
+#include "monitor_configuration.h"
+#include "monitor_calibrator.h"
+#include "dspbo_board_parameters.h"
 
 #define BIG2LITTLE
 
@@ -14,52 +19,36 @@ void big2little(std::string &data){
     }
 }
 
-void garf_vmap(std::map<std::string,uint16_t>* vmap){
-    (*vmap)[std::string("dsp_scaling")]=0;
-    (*vmap)[std::string("dsp_bl")]=1;
-    (*vmap)[std::string("dsp_rawmax")]=2;
-    (*vmap)[std::string("dsp_slow")]=3;
-    (*vmap)[std::string("dsp_fast")]=4;
-    (*vmap)[std::string("dsp_slowpsa")]=5;
-    (*vmap)[std::string("dsp_max_pos")]=6;
-    (*vmap)[std::string("dsp_tcfd")]=7;
-    (*vmap)[std::string("dsp_trise")]=8;
-    (*vmap)[std::string("fpga_e")]=9;
-    (*vmap)[std::string("fpga_i")]=10;
+void garf_vmap(){
+    monitor_configuration::addVariable(std::string("dsp_scaling"),0);
+    monitor_configuration::addVariable(std::string("dsp_bl"),1);
+    monitor_configuration::addVariable(std::string("dsp_rawmax"),2);
+    monitor_configuration::addVariable(std::string("dsp_slow"),3);
+    monitor_configuration::addVariable(std::string("dsp_fast"),4);
+    monitor_configuration::addVariable(std::string("dsp_slowpsa"),5);
+    monitor_configuration::addVariable(std::string("dsp_max_pos"),6);
+    monitor_configuration::addVariable(std::string("dsp_tcfd"),7);
+    monitor_configuration::addVariable(std::string("dsp_trise"),8);
+    monitor_configuration::addVariable(std::string("fpga_e"),9);
+    monitor_configuration::addVariable(std::string("fpga_i"),10);
 }
-/*
 
-bool garf_parse(std::string data,monitor_event* event){
-    //temporaneo! faccio il parsing in una struttura garf_event
-    //garf_event _ev(data);
-//     printf("Entro nel parser\n");
-    //reset the event
-    event->prepare_event();
-    std::istringstream iss(data);
-    while(true){
-         int nxt=iss.peek();
-         if(nxt==std::char_traits<char>::eof()) break;
-         garf_parsed_vsn thevsn(iss);
-//          printf("VSN %d\n",thevsn.get_vsn());
-         //ora copio i dati nel monitor channel
-         size_t n=event->get_channel_count();
-//          printf("Writing channel %d\n",n);
-         monitor_channel *cc=event->get_next_empty();
-         if(cc==nullptr){
-//              printf("Reached channel limit\n");
-             break;
-         }
-         cc->reset();
-//          printf("dopo reset()\n");
-         cc->set_channel(thevsn.get_vsn());
-//          printf("dopo set_channel()\n");
-         for(int i=0;i<11;i++) cc->push_data(thevsn.parsed_data[i]);
-         event->increment_channel();
-     }
-//
-    event->map_event();
-    return true;
-}*/
+void reset_calibrator(monitor_channel_calibrator *ch){
+    ch->calibs[0].reset();
+    ch->calibs[1].reset();
+    ch->calibs[2].reset();
+//     ch->calibs[3].reset();
+//     ch->calibs[4].reset();
+//     ch->calibs[5].reset();
+    ch->calibs[3].set(4096./10e6,500);
+    ch->calibs[4].set(4096./10e6,500);
+    ch->calibs[5].set(0.7*4096./2e6,500);
+    ch->calibs[6].reset();
+    ch->calibs[7].reset();
+    ch->calibs[8].reset();
+    ch->calibs[9].reset();
+    ch->calibs[10].reset();
+}
 
 
 #define ALG_DSP_MAX_LB     0
@@ -104,15 +93,21 @@ bool garf_parse_vsn_fast(monitor_event* event,uint16_t vsn,const uint32_t* udata
 //      printf("Reached channel limit\n");
         return false;
     }
+    bool debug=false;
+//     if(vsn==2030) debug=true;
+
+
     cc->reset();
     cc->set_channel(vsn);
     const uint16_t *udata16=(const uint16_t *)udata; //Only the odd data are meaningful
 
     const uint16_t *algodata;
-//     for(int i=0;i<2*vsn_len;i++){
-//         printf("%4.4x ",udata16[i]);
-//     }
-//     printf("\n");
+    if(debug){
+        for(int i=0;i<2*vsn_len;i++){
+            printf("%4.4x ",udata16[i]);
+        }
+        printf("\n");
+    }
     size_t start_algo=1; //skip first data
     uint8_t algo_id;
     size_t algo_len;
@@ -136,7 +131,7 @@ bool garf_parse_vsn_fast(monitor_event* event,uint16_t vsn,const uint32_t* udata
         algo_id=(uint8_t)((algodata[0]>>8) & 0xFF);
         if(algo_id & 0x80) algo_id = algo_id & 0x7F;
         algo_len=(size_t)(algodata[0] & 0xFF);
-//         printf("Parsing algo %d with %d data\n",algo_id,algo_len);
+        if(debug) printf("Parsing algo %d with %d data\n",algo_id,algo_len);
         algodata+=2;  //Now points to the effective data
         //parse algo
         switch(algo_id){
@@ -157,6 +152,7 @@ bool garf_parse_vsn_fast(monitor_event* event,uint16_t vsn,const uint32_t* udata
                 {
                     uint32_t v_slow=((uint32_t)algodata[2]<<16)+algodata[0];
                     v_dsp_slow=(double)v_slow/pow(2.,v_dsp_scaling);
+                    if(debug) printf("slow_value = %lf\n",v_dsp_slow);
                 }
                 break;
             case ALG_DSP_FAST_MAX:
@@ -199,6 +195,9 @@ bool garf_parse_vsn_fast(monitor_event* event,uint16_t vsn,const uint32_t* udata
         }
         start_algo+=algo_len+1;
     }
+
+    v_dsp_slowpsa=v_dsp_slow-4*v_dsp_fast;
+
     cc->push_data(v_dsp_scaling);
     cc->push_data(v_dsp_bl);
     cc->push_data(v_dsp_rawmax);
@@ -211,12 +210,15 @@ bool garf_parse_vsn_fast(monitor_event* event,uint16_t vsn,const uint32_t* udata
     cc->push_data(v_fpga_e);
     cc->push_data(v_fpga_i);
     event->increment_channel();
-//     printf("Ended VSN %d Parsing\n",vsn);
+    if(debug){
+        for(int i=0;i<11;i++) printf("%lf  ",(*cc)[i]);
+        printf("\nEnded VSN %d Parsing\n",vsn);
+    }
     return true;
 }
 
 
-bool garf_parse_fast(std::string data,monitor_event* event){
+bool garf_parse_fast(std::string *data,monitor_event* event){
     //temporaneo! faccio il parsing in una struttura garf_event
     //garf_event _ev(data);
 //     printf("Entro nel parser\n");
@@ -224,10 +226,10 @@ bool garf_parse_fast(std::string data,monitor_event* event){
     event->prepare_event();
 //     printf("Dopo Prepare\n");
 #ifdef BIG2LITTLE
-    big2little(data);
+    big2little(*data);
 #endif
-    size_t ev_size=data.length()/4;
-    const uint32_t *udata=(const uint32_t *)data.c_str();
+    size_t ev_size=data->length()/4;
+    const uint32_t *udata=(const uint32_t *)data->c_str();
     size_t vsn_start=0;
     size_t vsn_end=0;
     size_t vsn_len;
@@ -258,8 +260,81 @@ bool garf_parse_fast(std::string data,monitor_event* event){
     return true;
 }
 
+void load_fpga_settings_from_binary(std::string bdata){
+    size_t offset=10+sizeof(unsigned short);
+    std::string real_data=bdata.substr(offset);
+    size_t nbd=real_data.size()/sizeof(dspbo_data);
+    dspbo_data* allsettings=(dspbo_data*)real_data.c_str();
+//     std::istringstream iss(bdata.substr(offset));
+    dspbo_data *bd_settings;
+//     uint16_t channel=vsn%10;
+//     uint16_t netid_to_search=(vsn-channel)/10;
+    for(int bd=0;bd<nbd;bd++){
+        bd_settings=allsettings+bd;
+        uint16_t vsn=bd_settings->GetVsn();
+        for(int i=0;i<8;i++){
+            printf("Loadng VSN %d\n",vsn+i);
+            int32_t rvsn=vsn+i;
+            monitor_channel_calibrator* cc=monitor_configuration::get_channel_calibrator(rvsn);
+            if(cc==nullptr) continue;
+            dspbo_param *fpga_settings=bd_settings->GetChannelParam(i);
+            double strt= (double)fpga_settings->ST_rt;
+            double exponent=15.+fpga_settings->ST_shift-fpga_settings->ST_cut;
+            double efpga_gain=pow(2.,exponent)*strt;
+            cc->calibs[9].set(1./efpga_gain,0);
+        }
+    }
+}
 
+void load_fpga_settings_from_daq_binary(std::string bdata){
+//     size_t offset=10+sizeof(unsigned short);
+//     std::istringstream iss(bdata.substr(offset));
+//     std::string bdata_real=bdata.substr(offset);
+    dspbo_data bd_settings;
+    unsigned short *dati=(unsigned short*)bdata.c_str();
+    int ndati=bdata.size()/2-6;
+    dati+=6;
+//     FILE *ff=fopen("PARAMETERS.dump","w");
+//     for(int i=0;ndati;i++){
+//         fprintf(ff,"%2.2x ",dati[i]);
+//         if((i%20)==19) fprintf(ff,"\n");
+//     }
+//     fprintf(ff,"\n");
+    size_t nvsn=2*ndati/STRUCT_DATA;
+//     uint16_t channel=vsn%10;
+//     uint16_t netid_to_search=(vsn-channel)/10;
+    for(int i=0;i<nvsn;i++){
+//         fprintf(ff,"VSN_START : %2.2x %2.2x %2.2x\n",dati[0],dati[1],dati[2]);
+        dati=bd_settings.ParseData(dati);
+        uint16_t vsn=bd_settings.GetVsn();
+        for(int i=0;i<8;i++){
+            int32_t rvsn=vsn+i;
+            monitor_channel_calibrator* cc=monitor_configuration::get_channel_calibrator(rvsn);
+            if(cc==nullptr) continue;
+            dspbo_param *fpga_settings=bd_settings.GetChannelParam(i);
+            double strt= (double)fpga_settings->ST_rt;
+            double exponent=15.+fpga_settings->ST_shift-fpga_settings->ST_cut;
+            double efpga_gain=pow(2.,exponent)*strt;
+            cc->calibs[9].set(1./efpga_gain,0);
+        }
+    }
+}
 
-
-
-
+void load_fpga_settings(std::vector<dspbo_data*>* db){
+    for(int i=0;i<db->size();i++){
+        dspbo_data *bd_settings=(*db)[i];
+        if(bd_settings==nullptr) continue;
+         uint16_t vsn=bd_settings->GetVsn();
+        for(int i=0;i<8;i++){
+            printf("Loadng VSN %d\n",vsn+i);
+            int32_t rvsn=vsn+i;
+            monitor_channel_calibrator* cc=monitor_configuration::get_channel_calibrator(rvsn);
+            if(cc==nullptr) continue;
+            dspbo_param *fpga_settings=bd_settings->GetChannelParam(i);
+            double strt= (double)fpga_settings->ST_rt;
+            double exponent=15.+fpga_settings->ST_shift-fpga_settings->ST_cut;
+            double efpga_gain=pow(2.,exponent)*strt;
+            cc->calibs[9].set(1./efpga_gain,0);
+        }
+    }
+}

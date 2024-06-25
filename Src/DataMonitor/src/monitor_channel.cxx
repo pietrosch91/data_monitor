@@ -35,3 +35,9 @@ double monitor_channel::get(uint16_t ind) const{
     if(ind>=ndata) return 0;
     return parsed_data[ind];
 }
+/*
+void monitor_channel::calibrate(monitor_channel_calibrator* mycal){
+    for(int i=0;i<ndata;i++){
+        mycal->calibs[i].calibrate(parsed_data[i]);
+    }
+}*/

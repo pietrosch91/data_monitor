@@ -1,0 +1,110 @@
+#First Line is the detector definition, then the channels
+Garfield -90 90 -90 90
+
+Sect1_CsI1 7090 ring 35 4.9 172.5 7
+Sect1_CsI2 7091 ring 46 5.9 172.5 7
+Sect1_CsI3 7092 ring 59 6.9 172.5 7
+Sect1_CsI4 7093 ring 74 7.9 172.5 7
+Sect2_CsI1 7094 ring 35 4.9 157.5 7
+Sect2_CsI2 7095 ring 46 5.9 157.5 7
+Sect2_CsI3 7096 ring 59 6.9 157.5 7
+Sect2_CsI4 7097 ring 74 7.9 157.5 7
+
+Sect3_CsI1 8030 ring 35 4.9 142.5 7
+Sect3_CsI2 8031 ring 46 5.9 142.5 7
+Sect3_CsI3 8032 ring 59 6.9 142.5 7
+Sect3_CsI4 8033 ring 74 7.9 142.5 7
+Sect4_CsI1 8034 ring 35 4.9 127.5 7
+Sect4_CsI2 8035 ring 46 5.9 127.5 7
+Sect4_CsI3 8036 ring 59 6.9 127.5 7
+Sect4_CsI4 8037 ring 74 7.9 127.5 7
+
+Sect5_CsI1 8050 ring 35 4.9 112.5 7
+Sect5_CsI2 8051 ring 46 5.9 112.5 7
+Sect5_CsI3 8052 ring 59 6.9 112.5 7
+Sect5_CsI4 8053 ring 74 7.9 112.5 7
+Sect6_CsI1 8054 ring 35 4.9 97.5 7
+Sect6_CsI2 8055 ring 46 5.9 97.5 7
+Sect6_CsI3 8056 ring 59 6.9 97.5 7
+Sect6_CsI4 8057 ring 74 7.9 97.5 7
+
+Sect7_CsI1 8070 ring 35 4.9 82.5 7
+Sect7_CsI2 8071 ring 46 5.9 82.5 7
+Sect7_CsI3 8072 ring 59 6.9 82.5 7
+Sect7_CsI4 8073 ring 74 7.9 82.5 7
+Sect8_CsI1 8074 ring 35 4.9 67.5 7
+Sect8_CsI2 8075 ring 46 5.9 67.5 7
+Sect8_CsI3 8076 ring 59 6.9 67.5 7
+Sect8_CsI4 8077 ring 74 7.9 67.5 7
+
+Sect9_CsI1 8090 ring 35 4.9 52.5 7
+Sect9_CsI2 8091 ring 46 5.9 52.5 7
+Sect9_CsI3 8092 ring 59 6.9 52.5 7
+Sect9_CsI4 8093 ring 74 7.9 52.5 7
+Sect10_CsI1 8094 ring 35 4.9 37.5 7
+Sect10_CsI2 8095 ring 46 5.9 37.5 7
+Sect10_CsI3 8096 ring 59 6.9 37.5 7
+Sect10_CsI4 8097 ring 74 7.9 37.5 7
+
+Sect11_CsI1 8110 ring 35 4.9  22.5 7
+Sect11_CsI2 8111 ring 46 5.9  22.5 7
+Sect11_CsI3 8112 ring 59 6.9  22.5 7
+Sect11_CsI4 8113 ring 74 7.9  22.5 7
+Sect12_CsI1 8114 ring 35 4.9 7.5 7
+Sect12_CsI2 8115 ring 46 5.9 7.5 7
+Sect12_CsI3 8116 ring 59 6.9 7.5 7
+Sect12_CsI4 8117 ring 74 7.9 7.5 7
+
+Sect13_CsI1 8130 ring 35 4.9 -7.5 7
+Sect13_CsI2 8131 ring 46 5.9 -7.5 7
+Sect13_CsI3 8132 ring 59 6.9 -7.5 7
+Sect13_CsI4 8133 ring 74 7.9 -7.5 7
+Sect14_CsI1 8134 ring 35 4.9 -22.5 7
+Sect14_CsI2 8135 ring 46 5.9 -22.5 7
+Sect14_CsI3 8136 ring 59 6.9 -22.5 7
+Sect14_CsI4 8137 ring 74 7.9 -22.5 7
+
+Sect15_CsI1 8150 ring 35 4.9 -37.5 7
+Sect15_CsI2 8151 ring 46 5.9 -37.5 7
+Sect15_CsI3 8152 ring 59 6.9 -37.5 7
+Sect15_CsI4 8153 ring 74 7.9 -37.5 7
+Sect16_CsI1 8154 ring 35 4.9 -52.5 7
+Sect16_CsI2 8155 ring 46 5.9 -52.5 7
+Sect16_CsI3 8156 ring 59 6.9 -52.5 7
+Sect16_CsI4 8157 ring 74 7.9 -52.5 7
+
+Sect17_CsI1 8170 ring 35 4.9 -67.5 7
+Sect17_CsI2 8171 ring 46 5.9 -67.5 7
+Sect17_CsI3 8172 ring 59 6.9 -67.5 7
+Sect17_CsI4 8173 ring 74 7.9 -67.5 7
+Sect18_CsI1 8174 ring 35 4.9 -82.5 7
+Sect18_CsI2 8175 ring 46 5.9 -82.5 7
+Sect18_CsI3 8176 ring 59 6.9 -82.5 7
+Sect18_CsI4 8177 ring 74 7.9 -82.5 7
+
+Sect19_CsI1 7030 ring 35 4.9 -97.5 7
+Sect19_CsI2 7031 ring 46 5.9 -97.5 7
+Sect19_CsI3 7032 ring 59 6.9 -97.5 7
+Sect19_CsI4 7033 ring 74 7.9 -97.5 7
+Sect20_CsI1 7034 ring 35 4.9 -112.5 7
+Sect20_CsI2 7035 ring 46 5.9 -112.5 7
+Sect20_CsI3 7036 ring 59 6.9 -112.5 7
+Sect20_CsI4 7037 ring 74 7.9 -112.5 7
+
+Sect21_CsI1 7050 ring 35 4.9 -127.5 7
+Sect21_CsI2 7051 ring 46 5.9 -127.5 7
+Sect21_CsI3 7052 ring 59 6.9 -127.5 7
+Sect21_CsI4 7053 ring 74 7.9 -127.5 7
+Sect22_CsI1 7054 ring 35 4.9 -142.5 7
+Sect22_CsI2 7055 ring 46 5.9 -142.5 7
+Sect22_CsI3 7056 ring 59 6.9 -142.5 7
+Sect22_CsI4 7057 ring 74 7.9 -142.5 7
+
+Sect23_CsI1 7070 ring 35 4.9 -157.5 7
+Sect23_CsI2 7071 ring 46 5.9 -157.5 7
+Sect23_CsI3 7072 ring 59 6.9 -157.5 7
+Sect23_CsI4 7073 ring 74 7.9 -157.5 7
+Sect24_CsI1 7074 ring 35 4.9 -172.5 7
+Sect24_CsI2 7075 ring 46 5.9 -172.5 7
+Sect24_CsI3 7076 ring 59 6.9 -172.5 7
+Sect24_CsI4 7077 ring 74 7.9  -172.5 7

@@ -63,3 +63,16 @@ monitor_channel* monitor_event::get_next_empty(){
 void monitor_event::increment_channel(){
     if(nchannels<NCHANNEL_PER_EVENT) nchannels++;
 }
+
+/*
+
+void monitor_event::calibrate(std::map<int32_t,monitor_channel_calibrator*>* calimap){
+    if(calimap==nullptr) return;
+    for(int i=0;i<nchannels;i++){
+        int32_t chnum=channels[i].get_channel();
+        try{
+            monitor_channel_calibrator* mcc=calimap->at(chnum);
+            channels[i].calibrate(mcc);
+        }catch(std::out_of_range &e){}
+    }
+}*/

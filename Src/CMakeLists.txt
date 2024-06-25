@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.7)
 
 # set the project name
-project(DATAMONITOR_ZMQ VERSION 1.0)
+project(GARFIELD_SPY VERSION 1.0)
 
 
 set(CMAKE_CXX_STANDARD 11)
@@ -15,6 +15,7 @@ set(CMAKE_INSTALL_INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include")
 
 
 find_package(ROOT 6.18 CONFIG )
+find_package(Boost 1.4 COMPONENTS program_options )
 
 
 
@@ -24,11 +25,18 @@ else()
     message(STATUS "Root Not Found!")
 endif()
 
+if(${Boost_FOUND})
+    message(STATUS "BOOST version = ${Boost_VERSION}")
+else()
+    message(STATUS "BOOST Not Found!")
+endif()
 
-add_subdirectory(ZMQ_FAIR_Dispatcher)
 add_subdirectory(SimulaFPGA)
+add_subdirectory(Garfield_Parser)
+add_subdirectory(ZMQ_FAIR_Dispatcher)
 
 if(${ROOT_FOUND})
+    add_subdirectory(Garfield_Spy_New)
     add_subdirectory(DataMonitor)
     add_subdirectory(Garfield_Monitor)
 endif()
