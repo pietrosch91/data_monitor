@@ -1,0 +1,110 @@
+<config>
+
+<!--   RCO IC  -->
+    <generator query="SEC=>1:8" eval="VSN=2149+SEC">
+        <channel id="VSN">
+            <alias>event->ringco->settoreSEC->ic->dspgas</alias>
+            <alias>RCo_IC_secSEC</alias>
+        </channel>
+    </generator>
+
+<!--    RCO Si      -->
+    <generator query="STR=>1:8" eval="VSN_BASE=1009+20*STR">
+        <generator query="SEC=>1:8" eval="VSN=VSN_BASE+SEC">
+            <channel id="VSN">
+                <alias>event->ringco_bo->settoreSEC->stripSTR->dspsi</alias>
+                <alias>RCo_Si_secSEC_strSTR</alias>
+            </channel>
+        </generator>
+    </generator >
+
+<!--  RCO CSi-->
+     <generator query="CSI=>1:6" eval="VSN_BASE=2009+20*CSI">
+        <generator query="SEC=>1:8" eval="VSN=VSN_BASE+SEC">
+            <channel id="VSN">
+                <alias>event->ringco_bo->settoreSEC->csiCSI->dspcsi</alias>
+                <alias>RCo_CsI_secSEC_csiCSI</alias>
+            </channel>
+        </generator>
+    </generator >
+
+<!--  GARFIELD  -->
+    <generator query="SPI=>3:18" eval="VSN_BASE=8030-30+10*(SPI+SPI%2-1)+4*((SPI+1)%2)-1">
+        <generator query="CSI=>1:4" eval="VSN=VSN_BASE+CSI">
+             <channel id="VSN">
+                <alias>event->garfield->spicchio_newSPI->csiCSI->dspcsi</alias>
+                <alias>Garf_secSPI_csiCSI</alias>
+            </channel>
+        </generator>
+    </generator>
+    <generator query="SPI=>19:24" eval="VSN_BASE=7030-190+10*(SPI+SPI%2-1)+4*((SPI+1)%2)-1">
+        <generator query="CSI=>1:4" eval="VSN=VSN_BASE+CSI">
+             <channel id="VSN">
+                <alias>event->garfield->spicchio_newSPI->csiCSI->dspcsi</alias>
+                <alias>Garf_secSPI_csiCSI</alias>
+            </channel>
+        </generator>
+    </generator>
+    <generator query="SPI=>1:2" eval="VSN_BASE=7090-10+10*(SPI+SPI%2-1)+4*((SPI+1)%2)-1">
+        <generator query="CSI=>1:4" eval="VSN=VSN_BASE+CSI">
+             <channel id="VSN">
+                <alias>event->garfield->spicchio_newSPI->csiCSI->dspcsi</alias>
+                <alias>Garf_secSPI_csiCSI</alias>
+            </channel>
+        </generator>
+    </generator>
+
+<!-- OSCAR 1 -->
+    <generator query="STR=>1:8" eval="VSN=13030-1+STR">
+        <channel id="VSN">
+          <alias>event->oscar->oscar1->stripSTR->dspsi</alias>
+          <alias>Oscar1_strSTR</alias>
+        </channel>
+    </generator>
+    <generator query="STR=>9:16" eval="VSN=13050-9+STR">
+        <channel id="VSN">
+          <alias>event->oscar->oscar1->stripSTR->dspsi</alias>
+          <alias>Oscar1_strSTR</alias>
+        </channel>
+    </generator>
+    <generator query="PAD=>1:8" eval="VSN=13070-1+PAD">
+        <channel id="VSN">
+          <alias>event->oscar->oscar1->padPAD->dspsi</alias>
+          <alias>Oscar1_padPAD</alias>
+        </channel>
+    </generator>
+    <generator query="PAD=>9:16" eval="VSN=13090-9+PAD">
+        <channel id="VSN">
+          <alias>event->oscar->oscar1->padPAD->dspsi</alias>
+          <alias>Oscar1_padPAD</alias>
+        </channel>
+    </generator>
+
+
+<!-- OSCAR 2 -->
+    <generator query="STR=>1:8" eval="VSN=13110-1+STR">
+        <channel id="VSN">
+          <alias>event->oscar->oscar2->stripSTR->dspsi</alias>
+          <alias>Oscar2_strSTR</alias>
+        </channel>
+    </generator>
+    <generator query="STR=>9:16" eval="VSN=13130-9+STR">
+        <channel id="VSN">
+          <alias>event->oscar->oscar2->stripSTR->dspsi</alias>
+          <alias>Oscar2_strSTR</alias>
+        </channel>
+    </generator>
+    <generator query="PAD=>1:8" eval="VSN=13150-1+PAD">
+        <channel id="VSN">
+          <alias>event->oscar->oscar2->padPAD->dspsi</alias>
+          <alias>Oscar2_padPAD</alias>
+        </channel>
+    </generator>
+    <generator query="PAD=>9:16" eval="VSN=13170-9+PAD">
+        <channel id="VSN">
+          <alias>event->oscar->oscar2->padPAD->dspsi</alias>
+          <alias>Oscar2_padPAD</alias>
+        </channel>
+    </generator>
+</config>
+
